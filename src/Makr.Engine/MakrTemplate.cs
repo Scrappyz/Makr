@@ -7,6 +7,7 @@ using Makr.Engine.Shared.Parameters;
 using Makr.Engine.Shared.Utilities;
 using IOPath = System.IO.Path;
 using System.Text.Json;
+using Makr.Engine.Diagnostic.Models;
 
 namespace Makr.Engine
 {
@@ -18,8 +19,8 @@ namespace Makr.Engine
         public string Description { get; private set; }
 
         private TemplateManifest _manifest;
-
         private ParameterValueCollection _parameterValues = new ParameterValueCollection();
+        private MakrDiagnosticCollection _diagnostics = new MakrDiagnosticCollection();
 
         private readonly Interpolator _interpolator = new Interpolator();
         private readonly PathSelector _pathSelector = new PathSelector();
