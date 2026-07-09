@@ -12,7 +12,7 @@ namespace Makr.Engine.Manifest.Validation
             var result = new ValidationResult();
             List<ValidationError> errors = new List<ValidationError>();
 
-            if (manifest.Initialization == null)
+            if (manifest.Generation == null)
             {
                 errors.Add(new ValidationError
                 {
@@ -64,7 +64,7 @@ namespace Makr.Engine.Manifest.Validation
         public List<ValidationError> ValidateParameters(TemplateManifest manifest)
         {
             List<ValidationError> errors = new List<ValidationError>();
-            TemplateInitialization initialization = manifest.Initialization;
+            TemplateGeneration initialization = manifest.Generation;
 
             if (initialization == null)
             {
@@ -77,7 +77,7 @@ namespace Makr.Engine.Manifest.Validation
                 return errors;
             }
 
-            TemplateParameterCollection parameters = initialization.Parameters;
+            TemplateParameterCollection parameters = manifest.Parameters;
 
             for(int i = 0; i < parameters.Parameters.Count; i++)
             {

@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Makr.Engine.Manifest.Converters;
+using System;
+using System.Text.Json.Serialization;
 namespace Makr.Engine.Manifest.Models
 {
     public class TemplateManifest
@@ -7,6 +9,9 @@ namespace Makr.Engine.Manifest.Models
 
         public required TemplateMetadata Metadata { get; set; }
 
-        public TemplateInitialization Initialization { get; set; }
+        [JsonConverter(typeof(TemplateParameterCollectionConverter))]
+        public TemplateParameterCollection Parameters { get; set; } = new TemplateParameterCollection();
+
+        public TemplateGeneration Generation { get; set; }
     }
 }

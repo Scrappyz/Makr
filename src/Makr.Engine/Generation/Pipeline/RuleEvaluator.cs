@@ -9,19 +9,19 @@ namespace Makr.Engine.Generation.Pipeline
 {
     public sealed class RuleEvaluator
     {
-        public void ResolveRules(TemplateInitialization initConfig, List<TemplateRule> rules, List<ParameterValue> parameters)
+        public void ResolveRules(TemplateGeneration initConfig, List<TemplateRule> rules, List<ParameterValue> parameters)
         {
             Dictionary<string, object?> parameterMap = parameters.ToDictionary(p => p.Key, p => p.Value);
             ResolveRules(initConfig, rules, parameterMap);
         }
 
-        public void ResolveRules(TemplateInitialization initConfig, List<TemplateRule> rules, ParameterValueCollection parameters)
+        public void ResolveRules(TemplateGeneration initConfig, List<TemplateRule> rules, ParameterValueCollection parameters)
         {
             Dictionary<string, object?> parameterMap = parameters.Parameters.ToDictionary(p => p.Key, p => p.Value);
             ResolveRules(initConfig, rules, parameterMap);
         }
 
-        public void ResolveRules(TemplateInitialization initConfig, List<TemplateRule> rules, Dictionary<string, object?> parameters)
+        public void ResolveRules(TemplateGeneration initConfig, List<TemplateRule> rules, Dictionary<string, object?> parameters)
         {
             foreach (var rule in rules)
             {
@@ -74,7 +74,7 @@ namespace Makr.Engine.Generation.Pipeline
             return false;
         }
 
-        public void ModifyInitialization(TemplateInitialization initConfig, TemplateModifierGroup modifiers)
+        public void ModifyInitialization(TemplateGeneration initConfig, TemplateModifierGroup modifiers)
         {
             if (initConfig == null || modifiers == null)
                 return;
