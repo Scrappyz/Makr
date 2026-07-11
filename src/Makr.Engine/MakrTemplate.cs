@@ -153,9 +153,18 @@ namespace Makr.Engine
             {
                 FilesystemUtils.EmptyDirectory(initPath);
             }
-            else if (Directory.Exists(initPath) && Directory.EnumerateFileSystemEntries(initPath).Any())
+            
+            if (!FilesystemUtils.IsEmptyDirectory(initPath))
             {
-                throw new NoOverwriteException(initPath);
+                _diagnostics.AddError(
+                    MakrCode.OutputDirectoryNotEmpty,
+                    $"Cannot generate template inside a populated directory.",
+                    DiagnosticStage.Generation,
+                    DiagnosticLocationType.Filepath,
+                    initPath
+                );
+
+                return;
             }
 
             for (int i = 0; i < paths.Count; i++)

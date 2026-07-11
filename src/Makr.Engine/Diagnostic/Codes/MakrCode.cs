@@ -13,5 +13,6 @@ namespace Makr.Engine.Diagnostic.Codes
         public static string ParameterNotFound { get; } = "PARAMETER_NOT_FOUND";
         public static string ParameterTypeMismatch { get; } = "PARAMETER_TYPE_MISMATCH";
         public static string DuplicateParameterKey { get; } = "DUPLICATE_PARAMETER_KEY";
+        public static string OutputDirectoryNotEmpty { get; } = "OUTPUT_DIRECTORY_NOT_EMPTY";
     }
 }

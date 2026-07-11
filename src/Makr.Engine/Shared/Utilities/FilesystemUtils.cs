@@ -132,6 +132,13 @@ namespace Makr.Engine.Shared.Utilities
             return directory?.FullName ?? throw new InvalidOperationException("Cannot determine parent directory.");
         }
 
+        public static bool IsEmptyDirectory(string path)
+        {
+            if (path == null) return false;
+
+            return !(Directory.Exists(path) && Directory.EnumerateFileSystemEntries(path).Any());
+        }
+
         private static bool HasUnicodeBom(byte[] buffer, int length)
         {
             if (length >= 2 && buffer[0] == 0xFF && buffer[1] == 0xFE) return true; // UTF-16 LE
