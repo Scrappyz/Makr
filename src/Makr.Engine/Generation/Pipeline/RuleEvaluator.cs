@@ -109,17 +109,17 @@ namespace Makr.Engine.Generation.Pipeline
                 // Selection
                 if (add.Selection != null)
                 {
-                    initConfig.Selection.include.AddRange(add.Selection.include);
-                    initConfig.Selection.exclude.AddRange(add.Selection.exclude);
+                    initConfig.Selection.Include.AddRange(add.Selection.Include);
+                    initConfig.Selection.Exclude.AddRange(add.Selection.Exclude);
                 }
 
                 // Interpolation
                 if (add.Interpolation != null && add.Interpolation.Targets != null)
                 {
-                    initConfig.Interpolation.Targets.Contents.include.AddRange(add.Interpolation.Targets.Contents.include);
-                    initConfig.Interpolation.Targets.Contents.exclude.AddRange(add.Interpolation.Targets.Contents.exclude);
-                    initConfig.Interpolation.Targets.Filenames.include.AddRange(add.Interpolation.Targets.Filenames.include);
-                    initConfig.Interpolation.Targets.Filenames.exclude.AddRange(add.Interpolation.Targets.Filenames.exclude);
+                    initConfig.Interpolation.Targets.Contents.Include.AddRange(add.Interpolation.Targets.Contents.Include);
+                    initConfig.Interpolation.Targets.Contents.Exclude.AddRange(add.Interpolation.Targets.Contents.Exclude);
+                    initConfig.Interpolation.Targets.Filenames.Include.AddRange(add.Interpolation.Targets.Filenames.Include);
+                    initConfig.Interpolation.Targets.Filenames.Exclude.AddRange(add.Interpolation.Targets.Filenames.Exclude);
                 }
             }
 
@@ -128,17 +128,17 @@ namespace Makr.Engine.Generation.Pipeline
                 // Selection
                 if (remove.Selection != null)
                 {
-                    RemoveListFromOther(initConfig.Selection.include, remove.Selection.include);
-                    RemoveListFromOther(initConfig.Selection.exclude, remove.Selection.exclude);
+                    RemoveListFromOther(initConfig.Selection.Include, remove.Selection.Include);
+                    RemoveListFromOther(initConfig.Selection.Exclude, remove.Selection.Exclude);
                 }
 
                 // Interpolation
                 if (remove.Interpolation != null && remove.Interpolation.Targets != null)
                 {
-                    RemoveListFromOther(initConfig.Interpolation.Targets.Contents.include, remove.Interpolation.Targets.Contents.include);
-                    RemoveListFromOther(initConfig.Interpolation.Targets.Contents.exclude, remove.Interpolation.Targets.Contents.exclude);
-                    RemoveListFromOther(initConfig.Interpolation.Targets.Filenames.include, remove.Interpolation.Targets.Filenames.include);
-                    RemoveListFromOther(initConfig.Interpolation.Targets.Filenames.exclude, remove.Interpolation.Targets.Filenames.exclude);
+                    RemoveListFromOther(initConfig.Interpolation.Targets.Contents.Include, remove.Interpolation.Targets.Contents.Include);
+                    RemoveListFromOther(initConfig.Interpolation.Targets.Contents.Exclude, remove.Interpolation.Targets.Contents.Exclude);
+                    RemoveListFromOther(initConfig.Interpolation.Targets.Filenames.Include, remove.Interpolation.Targets.Filenames.Include);
+                    RemoveListFromOther(initConfig.Interpolation.Targets.Filenames.Exclude, remove.Interpolation.Targets.Filenames.Exclude);
                 }
             }
         }

@@ -17,31 +17,28 @@
     ]
   },
 
-  "initialization": {
-    "parameters": [
-      {
-        "key": "project",
-        "name": "Project Name",
-        "description": "The name of your project.",
-        "defaultValue": "My Cool Project",
-        "interpolate": true
-      },
-      {
-        "key": "author",
-        "name": "Author Name",
-        "description": "The name of the project author.",
-        "required": true,
-        "interpolate": true
-      },
-      {
-        "key": "withUnitTests",
-        "name": "Include Unit Tests",
-        "description": "Whether to include unit testing setup with pytest.",
-        "defaultValue": true,
-        "interpolate": false
-      }
-    ],
+  "parameters": [
+    {
+      "key": "project",
+      "name": "Project Name",
+      "description": "The name of your project.",
+      "defaultValue": "My Cool Project"
+    },
+    {
+      "key": "author",
+      "name": "Author Name",
+      "description": "The name of the project author.",
+      "required": true
+    },
+    {
+      "key": "withUnitTests",
+      "name": "Include Unit Tests",
+      "description": "Whether to include unit testing setup with pytest.",
+      "defaultValue": true
+    }
+  ],
 
+  "generation": {
     "selection": {
       "include": [
         "**/*"
@@ -57,27 +54,34 @@
       "prefix": "!",
       "suffix": "!",
 
-      "targets": {
-        "contents": {
-          "include": [
-            "!project!/**/*.py"
+      "targets": [
+        {
+          "parameters": [
+            "project",
+            "author"
           ],
 
-          "exclude": [
+          "contents": {
+            "include": [
+              "!project!/**/*.py"
+            ],
 
-          ]
-        },
+            "exclude": [
 
-        "filenames": {
-          "include": [
-            "!project!",
-            "!project!/**",
-            "test/**"
-          ],
+            ]
+          },
 
-          "exclude": []
+          "filenames": {
+            "include": [
+              "!project!",
+              "!project!/**",
+              "test/**"
+            ],
+
+            "exclude": []
+          }
         }
-      }
+      ] 
     },
 
     "rules": [

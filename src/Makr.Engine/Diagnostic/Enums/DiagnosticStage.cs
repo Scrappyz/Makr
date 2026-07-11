@@ -6,7 +6,9 @@ namespace Makr.Engine.Diagnostic.Enums
 {
     public enum DiagnosticStage
     {
+        Loading,
         Manifest,
+        Configuration,
         Generation
     }
 }

@@ -7,6 +7,7 @@ namespace Makr.Engine.Diagnostic.Enums
     public enum DiagnosticLocationType
     {
         Manifest,
-        Filepath
+        Filepath,
+        Code
     }
 }

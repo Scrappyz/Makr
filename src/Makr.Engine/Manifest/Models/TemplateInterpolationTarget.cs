@@ -2,6 +2,8 @@
 {
     public class TemplateInterpolationTarget
     {
+        public List<string> Parameters { get; set; } = new List<string>();
+
         public PathSelect Contents { get; set; } = new PathSelect();
 
         public PathSelect Filenames { get; set; } = new PathSelect();

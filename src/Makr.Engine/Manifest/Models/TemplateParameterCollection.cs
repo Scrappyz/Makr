@@ -18,22 +18,10 @@ namespace Makr.Engine.Manifest.Models
             var collection = new TemplateParameterCollection();
             collection.Parameters = parameters;
 
-            List<string> duplicates = new List<string>();
             for (int i = 0; i < parameters.Count; i++)
             {
                 var parameter = parameters[i];
-
-                if (collection._parameterMap.ContainsKey(parameter.Key))
-                {
-                    duplicates.Add(parameter.Key);
-                }
-
                 collection._parameterMap[parameter.Key] = i;
-            }
-
-            if (duplicates.Count > 0)
-            {
-                throw new DuplicateParameterException(duplicates);
             }
 
             return collection;

@@ -8,6 +8,9 @@ using Makr.Engine.Shared.Utilities;
 using IOPath = System.IO.Path;
 using System.Text.Json;
 using Makr.Engine.Diagnostic.Models;
+using Makr.Engine.Diagnostic.Codes;
+using Makr.Engine.Diagnostic.Enums;
+using Makr.Engine.Manifest.Validation;
 
 namespace Makr.Engine
 {
@@ -30,16 +33,48 @@ namespace Makr.Engine
 
         public static async Task<MakrTemplate> LoadAsync(string templatePath)
         {
+            MakrDiagnosticCollection diagnostics = new MakrDiagnosticCollection();
+
             if (!FilesystemUtils.Exists(templatePath))
             {
-                throw new TemplateNotFoundException(templatePath);
+                diagnostics.AddError(
+                    MakrCode.TemplateNotFound,
+                    $"Template not found at path: {templatePath}",
+                    DiagnosticStage.Loading,
+                    DiagnosticLocationType.Filepath,
+                    templatePath
+                );
+
+                return new MakrTemplate
+                {
+                    Path = templatePath,
+                    Name = IOPath.GetFileName(templatePath),
+                    Author = string.Empty,
+                    Description = string.Empty,
+                    _diagnostics = diagnostics
+                };
             }
 
             string templateJsonPath = TemplateHelper.GetTemplateManifestPath(templatePath);
 
             if (!FilesystemUtils.Exists(templateJsonPath))
             {
-                throw new MissingManifestException(templatePath);
+                diagnostics.AddError(
+                    MakrCode.TemplateManifestNotFound,
+                    $"Manifest not found at path: {templateJsonPath}",
+                    DiagnosticStage.Loading,
+                    DiagnosticLocationType.Filepath,
+                    templateJsonPath
+                );
+
+                return new MakrTemplate
+                {
+                    Path = templatePath,
+                    Name = IOPath.GetFileName(templatePath),
+                    Author = string.Empty,
+                    Description = string.Empty,
+                    _diagnostics = diagnostics
+                };
             }
 
             var options = new JsonSerializerOptions
@@ -56,8 +91,26 @@ namespace Makr.Engine
 
             if (manifest == null)
             {
-                throw new TemplateManifestParsingException(templatePath);
+                diagnostics.AddError(
+                    MakrCode.TemplateManifestParsingFailed,
+                    $"Failed to parse manifest at path: {templateJsonPath}",
+                    DiagnosticStage.Loading,
+                    DiagnosticLocationType.Filepath,
+                    templateJsonPath
+                );
+
+                return new MakrTemplate
+                {
+                    Path = templatePath,
+                    Name = IOPath.GetFileName(templatePath),
+                    Author = string.Empty,
+                    Description = string.Empty,
+                    _diagnostics = diagnostics
+                };
             }
+
+            ManifestValidator manifestValidator = new ManifestValidator();
+            manifestValidator.Validate(manifest, diagnostics);
 
             return new MakrTemplate
             {
@@ -66,7 +119,8 @@ namespace Makr.Engine
                 Author = manifest.Metadata.Author,
                 Description = TemplateHelper.ConcatenateMultilineString(manifest.Metadata.Description),
                 _manifest = manifest,
-                _parameterValues = ParameterValueCollection.FromList(manifest.Parameters.Parameters)
+                _parameterValues = ParameterValueCollection.FromList(manifest.Parameters.Parameters),
+                _diagnostics = diagnostics
             };
         }
 
@@ -88,7 +142,7 @@ namespace Makr.Engine
             _ruleEvaluator.ResolveRules(_manifest.Generation, _manifest.Generation.Rules, _parameterValues);
 
             List<string> paths = _pathSelector.SortByDepth(
-                _pathSelector.GetPaths(Path, _manifest.Generation.Selection.include, _manifest.Generation.Selection.exclude)
+                _pathSelector.GetPaths(Path, _manifest.Generation.Selection.Include, _manifest.Generation.Selection.Exclude)
             );
 
             List<string> templatePaths = paths.Select(p => IOPath.GetFullPath(IOPath.Combine(Path, p))).ToList();
@@ -115,10 +169,10 @@ namespace Makr.Engine
                                                                 .ToDictionary(p => p.Key, p => _interpolator.ToString(p.Value));
 
             TemplateInterpolationTarget interpolationTarget = _manifest.Generation.Interpolation.Targets;
-            List<string> contentInterpolationPaths = _pathSelector.FilterPaths(paths, interpolationTarget.Contents.include, interpolationTarget.Contents.exclude)
+            List<string> contentInterpolationPaths = _pathSelector.FilterPaths(paths, interpolationTarget.Contents.Include, interpolationTarget.Contents.Exclude)
                                                     .Select(p => IOPath.GetFullPath(IOPath.Combine(initPath, p))).ToList();
             List<string> filenameInterpolationPaths = _pathSelector.SortByDepthDescending(
-                                                    _pathSelector.FilterPaths(paths, interpolationTarget.Filenames.include, interpolationTarget.Filenames.exclude)
+                                                    _pathSelector.FilterPaths(paths, interpolationTarget.Filenames.Include, interpolationTarget.Filenames.Exclude)
                                                     .Select(p => IOPath.GetFullPath(IOPath.Combine(initPath, p))).ToList()
                                                   );
 
@@ -130,13 +184,21 @@ namespace Makr.Engine
             #endregion
         }
 
-        public void SetParameter(string key, object? value)
+        public bool SetParameter(string key, object? value)
         {
             TemplateParameterCollection parameters = _manifest.Parameters;
 
             if (!parameters.ContainsParameter(key))
             {
-                throw new ParameterNotFoundException(key);
+                _diagnostics.AddWarning(
+                    MakrCode.ParameterNotFound,
+                    $"Parameter not found: {key}",
+                    DiagnosticStage.Generation,
+                    DiagnosticLocationType.Code,
+                    "MakrTemplate.SetParameter"
+                );
+
+                return false;
             }
 
             ParameterType parameterType = parameters.GetParameterType(key);
@@ -144,10 +206,19 @@ namespace Makr.Engine
 
             if (parameterType != parameterValueType)
             {
-                throw new ParameterTypeMismatchException(key, ParameterTypeResolver.ToString(parameterType), ParameterTypeResolver.ToString(parameterValueType));
+                _diagnostics.AddError(
+                    MakrCode.ParameterTypeMismatch,
+                    $"Parameter type mismatch for '{key}': expected {ParameterTypeResolver.ToString(parameterType)}, got {ParameterTypeResolver.ToString(parameterValueType)}",
+                    DiagnosticStage.Generation,
+                    DiagnosticLocationType.Code,
+                    "MakrTemplate.SetParameter"
+                );
+
+                return false;
             }
 
             _parameterValues.SetParameter(key, value);
+            return true;
         }
 
         public HashSet<string> GetAvailableParameters()
@@ -167,11 +238,6 @@ namespace Makr.Engine
             return parameters.GetParameter(key);
         }
 
-        public bool HasParameter(string key)
-        {
-            return _manifest.Parameters.ContainsParameter(key);
-        }
-
         private List<ParameterValue> GetInterpolationParameters(ParameterValueCollection parameters, TemplateParameterCollection manifestParameters)
         {
             List<ParameterValue> result = new List<ParameterValue>();
@@ -186,6 +252,36 @@ namespace Makr.Engine
             }
 
             return result;
+        }
+
+        public bool HasParameter(string key)
+        {
+            return _manifest.Parameters.ContainsParameter(key);
+        }
+
+        public bool HasWarnings()
+        {
+            return _diagnostics.HasWarnings();
+        }
+
+        public bool HasErrors()
+        {
+            return _diagnostics.HasErrors();
+        }
+
+        public MakrDiagnostic? GetLastInfo()
+        {
+            return _diagnostics.GetLastInfo();
+        }
+
+        public MakrDiagnostic? GetLastWarning()
+        {
+            return _diagnostics.GetLastWarning();
+        }
+
+        public MakrDiagnostic? GetLastError()
+        {
+            return _diagnostics.GetLastError();
         }
     }
 }

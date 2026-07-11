@@ -2,8 +2,8 @@
 {
     public class PathSelect
     {
-        public List<string> include { get; set; } = new List<string>();
+        public List<string> Include { get; set; } = new List<string>();
 
-        public List<string> exclude { get; set; } = new List<string>();
+        public List<string> Exclude { get; set; } = new List<string>();
     }
 }

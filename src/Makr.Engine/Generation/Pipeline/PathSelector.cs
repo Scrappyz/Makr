@@ -5,16 +5,16 @@ namespace Makr.Engine.Generation.Pipeline
 {
     public sealed class PathSelector
     {
-        public List<string> GetPaths(string rootPath, List<string> include, List<string> exclude)
+        public List<string> GetPaths(string rootPath, List<string> Include, List<string> Exclude)
         {
             // Remove duplicate patterns
-            include = include.Distinct().ToList();
-            exclude = exclude.Distinct().ToList();
+            Include = Include.Distinct().ToList();
+            Exclude = Exclude.Distinct().ToList();
 
             var matcher = new Matcher();
 
-            matcher.AddIncludePatterns(include);
-            matcher.AddExcludePatterns(exclude);
+            matcher.AddIncludePatterns(Include);
+            matcher.AddExcludePatterns(Exclude);
 
             var allEntries = Directory.GetFileSystemEntries(rootPath, "*", SearchOption.AllDirectories);
             List<string> result = new();
@@ -33,16 +33,16 @@ namespace Makr.Engine.Generation.Pipeline
             return result;
         }
 
-        public List<string> FilterPaths(List<string> paths, List<string> include, List<string> exclude)
+        public List<string> FilterPaths(List<string> paths, List<string> Include, List<string> Exclude)
         {
             // Remove duplicate patterns
-            include = include.Distinct().ToList();
-            exclude = exclude.Distinct().ToList();
+            Include = Include.Distinct().ToList();
+            Exclude = Exclude.Distinct().ToList();
 
             var matcher = new Matcher();
 
-            matcher.AddIncludePatterns(include);
-            matcher.AddExcludePatterns(exclude);
+            matcher.AddIncludePatterns(Include);
+            matcher.AddExcludePatterns(Exclude);
 
             List<string> result = new();
             foreach (var path in paths)
