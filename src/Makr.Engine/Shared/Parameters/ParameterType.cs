@@ -6,6 +6,7 @@ namespace Makr.Engine.Shared.Parameters
 {
     public enum ParameterType
     {
+        Null,
         Integer,
         Float,
         Double,
@@ -13,7 +14,6 @@ namespace Makr.Engine.Shared.Parameters
         String,
         Boolean,
         Date,
-        Datetime,
-        Null
+        Datetime
     }
 }

@@ -14,7 +14,7 @@ namespace Makr.Engine.Manifest.Models
         public string Description { get; set; }
 
         [JsonConverter(typeof(ParameterTypeConverter))]
-        public ParameterType Type { get; set; }
+        public ParameterType Type { get; set; } = ParameterType.Null;
 
         public string InputType { get; set; }
 

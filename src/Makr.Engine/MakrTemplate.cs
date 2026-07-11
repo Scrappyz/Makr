@@ -25,7 +25,6 @@ namespace Makr.Engine
         private ParameterValueCollection _parameterValues = new ParameterValueCollection();
         private MakrDiagnosticCollection _diagnostics = new MakrDiagnosticCollection();
 
-        private readonly Interpolator _interpolator = new Interpolator();
         private readonly PathSelector _pathSelector = new PathSelector();
         private readonly RuleEvaluator _ruleEvaluator = new RuleEvaluator();
 
@@ -129,8 +128,11 @@ namespace Makr.Engine
             return LoadAsync(templatePath).GetAwaiter().GetResult();
         }
 
-        public void Generate(string outputDirectory, bool force = false)
+        public bool Generate(string outputDirectory, bool force = false)
         {
+            if (HasErrors())
+                return false;
+
             if (!FilesystemUtils.Exists(outputDirectory))
             {
                 Directory.CreateDirectory(outputDirectory);
@@ -164,7 +166,7 @@ namespace Makr.Engine
                     initPath
                 );
 
-                return;
+                return false;
             }
 
             for (int i = 0; i < paths.Count; i++)
@@ -174,23 +176,19 @@ namespace Makr.Engine
             #endregion
 
             #region Interpolate files in initialization directory
-            Dictionary<string, string> parameterInterpolation = GetInterpolationParameters(_parameterValues, _manifest.Parameters)
-                                                                .ToDictionary(p => p.Key, p => _interpolator.ToString(p.Value));
+            TemplateInterpolation interpolation = _manifest.Generation.Interpolation;
 
-            TemplateInterpolationTarget interpolationTarget = _manifest.Generation.Interpolation.Targets;
-            List<string> contentInterpolationPaths = _pathSelector.FilterPaths(paths, interpolationTarget.Contents.Include, interpolationTarget.Contents.Exclude)
-                                                    .Select(p => IOPath.GetFullPath(IOPath.Combine(initPath, p))).ToList();
-            List<string> filenameInterpolationPaths = _pathSelector.SortByDepthDescending(
-                                                    _pathSelector.FilterPaths(paths, interpolationTarget.Filenames.Include, interpolationTarget.Filenames.Exclude)
-                                                    .Select(p => IOPath.GetFullPath(IOPath.Combine(initPath, p))).ToList()
-                                                  );
+            HashSet<string> interpolationKeys = GetInterpolationParameters();
+            Dictionary<string, string> interpolationParameters = _parameterValues.Parameters
+                .Where(p => interpolationKeys.Contains(p.Key))
+                .ToDictionary(p1 => p1.Key, p2 => Interpolator.ToString(p2.Value));
 
-            string interpolationPrefix = _manifest.Generation.Interpolation.Prefix;
-            string interpolationSuffix = _manifest.Generation.Interpolation.Suffix;
-
-            _interpolator.InterpolateContents(contentInterpolationPaths, interpolationPrefix, interpolationSuffix, parameterInterpolation);
-            _interpolator.InterpolatePaths(filenameInterpolationPaths, interpolationPrefix, interpolationSuffix, parameterInterpolation);
+            Interpolator interpolator = new Interpolator(interpolation.Delimeter.Prefix, interpolation.Delimeter.Suffix);
+            interpolator.SetInterpolationEntries(initPath, interpolation.Targets);
+            interpolator.InterpolateEntries(interpolationParameters);
             #endregion
+
+            return true;
         }
 
         public bool SetParameter(string key, object? value)
@@ -247,16 +245,22 @@ namespace Makr.Engine
             return parameters.GetParameter(key);
         }
 
-        private List<ParameterValue> GetInterpolationParameters(ParameterValueCollection parameters, TemplateParameterCollection manifestParameters)
+        private HashSet<string> GetInterpolationParameters()
         {
-            List<ParameterValue> result = new List<ParameterValue>();
-            Dictionary<string, bool> manifestParameterMap = manifestParameters.Parameters.ToDictionary(p => p.Key, p => p.Interpolate);
+            List<TemplateInterpolationTarget> targets = _manifest.Generation.Interpolation.Targets;
+            HashSet<string> result = new HashSet<string>();
 
-            foreach (var parameter in parameters.Parameters)
+            if (targets == null || targets.Count < 1) 
+                return result;
+
+            foreach (TemplateInterpolationTarget target in targets)
             {
-                if (manifestParameterMap.ContainsKey(parameter.Key) && manifestParameterMap[parameter.Key])
+                if (target.Parameters == null || target.Parameters.Count < 1)
+                    continue;
+
+                foreach (string key in target.Parameters)
                 {
-                    result.Add(parameter);
+                    result.Add(key);
                 }
             }
 
@@ -276,6 +280,21 @@ namespace Makr.Engine
         public bool HasErrors()
         {
             return _diagnostics.HasErrors();
+        }
+
+        public List<MakrDiagnostic> GetDiagnostics()
+        {
+            return _diagnostics.GetDiagnostics();
+        }
+
+        public MakrDiagnostic GetDiagnostic(int index)
+        {
+            return _diagnostics.Get(index);
+        }
+
+        public int GetDiagnosticCount()
+        {
+            return _diagnostics.Count();
         }
 
         public MakrDiagnostic? GetLastInfo()

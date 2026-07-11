@@ -95,8 +95,8 @@ namespace Makr.Engine.Generation.Pipeline
                 // Interpolation
                 TemplateInterpolation prevInterpolation = initConfig.Interpolation;
                 initConfig.Interpolation = replace.Interpolation ?? new TemplateInterpolation();
-                initConfig.Interpolation.Prefix = prevInterpolation.Prefix;
-                initConfig.Interpolation.Suffix = prevInterpolation.Suffix;
+                initConfig.Interpolation.Delimeter.Prefix = prevInterpolation.Delimeter.Prefix;
+                initConfig.Interpolation.Delimeter.Suffix = prevInterpolation.Delimeter.Suffix;
                 
                 if (initConfig.Interpolation.Targets == null)
                 {
@@ -114,13 +114,13 @@ namespace Makr.Engine.Generation.Pipeline
                 }
 
                 // Interpolation
-                if (add.Interpolation != null && add.Interpolation.Targets != null)
-                {
-                    initConfig.Interpolation.Targets.Contents.Include.AddRange(add.Interpolation.Targets.Contents.Include);
-                    initConfig.Interpolation.Targets.Contents.Exclude.AddRange(add.Interpolation.Targets.Contents.Exclude);
-                    initConfig.Interpolation.Targets.Filenames.Include.AddRange(add.Interpolation.Targets.Filenames.Include);
-                    initConfig.Interpolation.Targets.Filenames.Exclude.AddRange(add.Interpolation.Targets.Filenames.Exclude);
-                }
+                //if (add.Interpolation != null && add.Interpolation.Targets != null)
+                //{
+                //    initConfig.Interpolation.Targets.Contents.Include.AddRange(add.Interpolation.Targets.Contents.Include);
+                //    initConfig.Interpolation.Targets.Contents.Exclude.AddRange(add.Interpolation.Targets.Contents.Exclude);
+                //    initConfig.Interpolation.Targets.Filenames.Include.AddRange(add.Interpolation.Targets.Filenames.Include);
+                //    initConfig.Interpolation.Targets.Filenames.Exclude.AddRange(add.Interpolation.Targets.Filenames.Exclude);
+                //}
             }
 
             if (hasRemove)
@@ -135,10 +135,10 @@ namespace Makr.Engine.Generation.Pipeline
                 // Interpolation
                 if (remove.Interpolation != null && remove.Interpolation.Targets != null)
                 {
-                    RemoveListFromOther(initConfig.Interpolation.Targets.Contents.Include, remove.Interpolation.Targets.Contents.Include);
-                    RemoveListFromOther(initConfig.Interpolation.Targets.Contents.Exclude, remove.Interpolation.Targets.Contents.Exclude);
-                    RemoveListFromOther(initConfig.Interpolation.Targets.Filenames.Include, remove.Interpolation.Targets.Filenames.Include);
-                    RemoveListFromOther(initConfig.Interpolation.Targets.Filenames.Exclude, remove.Interpolation.Targets.Filenames.Exclude);
+                    //RemoveListFromOther(initConfig.Interpolation.Targets.Contents.Include, remove.Interpolation.Targets.Contents.Include);
+                    //RemoveListFromOther(initConfig.Interpolation.Targets.Contents.Exclude, remove.Interpolation.Targets.Contents.Exclude);
+                    //RemoveListFromOther(initConfig.Interpolation.Targets.Filenames.Include, remove.Interpolation.Targets.Filenames.Include);
+                    //RemoveListFromOther(initConfig.Interpolation.Targets.Filenames.Exclude, remove.Interpolation.Targets.Filenames.Exclude);
                 }
             }
         }

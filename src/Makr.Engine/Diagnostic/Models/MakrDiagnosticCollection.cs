@@ -27,13 +27,15 @@ namespace Makr.Engine.Diagnostic.Models
         #region Getters
         public MakrDiagnostic Get(int index) => _diagnostics[index];
 
+        public List<MakrDiagnostic> GetDiagnostics() => _diagnostics;
+
         public MakrDiagnostic? GetLastDiagnostic() => _diagnostics.Count > 0 ? _diagnostics[^1] : null;
 
-        public MakrDiagnostic? GetLastInfo() => _severityIndex[DiagnosticSeverity.Info].Count > 0 ? _severityIndex[DiagnosticSeverity.Info].[^1] : null;
+        public MakrDiagnostic? GetLastInfo() => _severityIndex[DiagnosticSeverity.Info].Count > 0 ? _severityIndex[DiagnosticSeverity.Info][^1] : null;
 
-        public MakrDiagnostic? GetLastWarning() => _severityIndex[DiagnosticSeverity.Warning].Count > 0 ? _severityIndex[DiagnosticSeverity.Warning].[^1] : null;
+        public MakrDiagnostic? GetLastWarning() => _severityIndex[DiagnosticSeverity.Warning].Count > 0 ? _severityIndex[DiagnosticSeverity.Warning][^1] : null;
 
-        public MakrDiagnostic? GetLastError() => _severityIndex[DiagnosticSeverity.Error].Count > 0 ? _severityIndex[DiagnosticSeverity.Error].[^1] : null;
+        public MakrDiagnostic? GetLastError() => _severityIndex[DiagnosticSeverity.Error].Count > 0 ? _severityIndex[DiagnosticSeverity.Error][^1] : null;
         #endregion
 
         #region Setters

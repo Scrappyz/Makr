@@ -1,5 +1,8 @@
-﻿using Microsoft.Extensions.FileSystemGlobbing;
+﻿using Makr.Engine.Generation.Models;
+using Makr.Engine.Manifest.Models;
+using Microsoft.Extensions.FileSystemGlobbing;
 using Microsoft.Extensions.FileSystemGlobbing.Abstractions;
+using IOPath = System.IO.Path;
 
 namespace Makr.Engine.Generation.Pipeline
 {
@@ -21,7 +24,7 @@ namespace Makr.Engine.Generation.Pipeline
 
             foreach (var entry in allEntries)
             {
-                string relativePath = Path.GetRelativePath(rootPath, entry)
+                string relativePath = IOPath.GetRelativePath(rootPath, entry)
                     .Replace('\\', '/');
 
                 if (matcher.Match(relativePath).HasMatches)
@@ -80,16 +83,16 @@ namespace Makr.Engine.Generation.Pipeline
 
         public string NormalizePath(string path)
         {
-            path = Path.TrimEndingDirectorySeparator(path);
+            path = IOPath.TrimEndingDirectorySeparator(path);
             return path
-                    .Replace('\\', Path.DirectorySeparatorChar)
-                    .Replace('/', Path.DirectorySeparatorChar);
+                    .Replace('\\', IOPath.DirectorySeparatorChar)
+                    .Replace('/', IOPath.DirectorySeparatorChar);
         }
 
         // Splits the path by the specified separator and counts the number of segments
         private List<(int, string)> CountSeparator(List<string> paths, char separator)
         {
-            char compareSeparator = Path.DirectorySeparatorChar;
+            char compareSeparator = IOPath.DirectorySeparatorChar;
             if (separator != '\0')
                 compareSeparator = separator;
 

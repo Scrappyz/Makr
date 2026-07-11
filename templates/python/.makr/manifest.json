@@ -21,18 +21,21 @@
     {
       "key": "project",
       "name": "Project Name",
+      "type": "string",
       "description": "The name of your project.",
       "defaultValue": "My Cool Project"
     },
     {
       "key": "author",
       "name": "Author Name",
+      "type": "string",
       "description": "The name of the project author.",
       "required": true
     },
     {
       "key": "withUnitTests",
       "name": "Include Unit Tests",
+      "type": "bool",
       "description": "Whether to include unit testing setup with pytest.",
       "defaultValue": true
     }
@@ -51,8 +54,10 @@
     },
 
     "interpolation": {
-      "prefix": "!",
-      "suffix": "!",
+      "delimeter": {
+        "prefix": "!",
+        "suffix": "!"
+      },
 
       "targets": [
         {

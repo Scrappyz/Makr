@@ -2,10 +2,8 @@
 {
     public class TemplateInterpolation
     {
-        public string Prefix { get; set; }
+        public TemplateDelimeter Delimeter { get; set; }
 
-        public string Suffix { get; set; }
-
-        public TemplateInterpolationTarget Targets { get; set; }
+        public List<TemplateInterpolationTarget> Targets { get; set; } = new List<TemplateInterpolationTarget>();
     }
 }

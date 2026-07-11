@@ -1,4 +1,6 @@
-﻿using Makr.Engine.Shared.Enums;
+﻿using Makr.Engine.Generation.Models;
+using Makr.Engine.Manifest.Models;
+using Makr.Engine.Shared.Enums;
 using Makr.Engine.Shared.Utilities;
 using System;
 using System.Collections.Generic;
@@ -10,79 +12,121 @@ namespace Makr.Engine.Generation.Pipeline
 {
     public sealed class Interpolator
     {
+        public string Prefix { get; set; } = string.Empty;
+        public string Suffix { get; set; } = string.Empty;
+        
+        private List<InterpolationEntry> _interpolationEntries = new List<InterpolationEntry>();
+
         private readonly PathSelector _pathSelector = new PathSelector();
 
-        public string Interpolate(string str, string prefix, string suffix, Dictionary<string, string> parameters)
+        public Interpolator() { }
+
+        public Interpolator(string prefix, string suffix)
         {
-            if (string.IsNullOrEmpty(str) || !IsValidPrefixSuffix(prefix, suffix) || parameters.Count == 0)
-                return str;
-
-            Regex regex = CreateInterpolationRegex(prefix, suffix, parameters.Keys);
-
-            return regex.Replace(str, match => parameters[RemovePrefixSuffix(match.Value, prefix, suffix)]);
+            Prefix = prefix;
+            Suffix = suffix;
         }
 
-        public string Interpolate(string str, string prefix, string suffix, Dictionary<string, string> parameters, Regex regex)
+        public Interpolator(string prefix, string suffix, List<InterpolationEntry> interpolationEntries)
         {
-            if (string.IsNullOrEmpty(str) || !IsValidPrefixSuffix(prefix, suffix) || parameters.Count == 0)
-                return str;
-
-            return regex.Replace(str, match => parameters[RemovePrefixSuffix(match.Value, prefix, suffix)]);
+            Prefix = prefix;
+            Suffix = suffix;
+            _interpolationEntries = interpolationEntries;
         }
 
-        // Paths must be absolute
-        public void InterpolateContents(List<string> paths, string prefix, string suffix, Dictionary<string, string> parameters)
+        public void SetInterpolationEntries(string rootPath, List<TemplateInterpolationTarget> interpolationTargets)
         {
-            if (paths.Count == 0 || !IsValidPrefixSuffix(prefix, suffix) || parameters.Count == 0)
-                return;
-
-            paths = paths.Distinct().ToList();
-
-            Regex regex = CreateInterpolationRegex(prefix, suffix, parameters.Keys);
-
-            foreach (string path in paths)
+            foreach (var target in interpolationTargets)
             {
-                PathType? pathType = FilesystemUtils.GetPathType(path);
+                HashSet<string> contentPaths = _pathSelector.GetPaths(rootPath, target.Contents.Include, target.Contents.Exclude).ToHashSet();
+                HashSet<string> filenamePaths = _pathSelector.GetPaths(rootPath, target.Filenames.Include, target.Filenames.Exclude).ToHashSet();
 
-                if (!pathType.HasValue || pathType.Value == PathType.Directory)
+                HashSet<string> combinedPaths = contentPaths.Union(filenamePaths).ToHashSet();
+                foreach (var path in combinedPaths)
+                {
+                    bool isInterpolateContent = contentPaths.Contains(path);
+                    bool isInterpolateFilename = filenamePaths.Contains(path);
+
+                    _interpolationEntries.Add(new InterpolationEntry
+                    {
+                        Path = path,
+                        InterpolateContent = isInterpolateContent,
+                        InterpolateFilename = isInterpolateFilename,
+                        Parameters = target.Parameters.ToHashSet()
+                    });
+                }
+            }
+
+            _interpolationEntries = _interpolationEntries
+                .OrderByDescending(e => PathUtils.GetPathDepth(Path.TrimEndingDirectorySeparator(e.Path)))
+                .ToList();
+
+            _interpolationEntries.ForEach(
+                e => e.Path = Path.GetFullPath(Path.Combine(rootPath, e.Path))
+            );
+        }
+
+        public void InterpolateEntries(Dictionary<string, string> parameters)
+        {
+            Regex regex = CreateInterpolationRegex(parameters.Keys);
+
+            foreach (var entry in _interpolationEntries)
+            {
+                string path = entry.Path;
+
+                bool isExists = FilesystemUtils.Exists(path);
+
+                if (!isExists)
                     continue;
 
+                PathType? pathType = FilesystemUtils.GetPathType(path);
                 FileType? fileType = FilesystemUtils.GetFileType(path);
 
-                if (!fileType.HasValue || fileType.Value != FileType.Text)
-                    continue;
+                bool isInterpolateContent = entry.InterpolateContent && 
+                    pathType.HasValue && 
+                    pathType.Value == PathType.File && 
+                    fileType.HasValue && 
+                    fileType.Value == FileType.Text;
 
-                string content = File.ReadAllText(path);
+                bool isInterpolateFilename = entry.InterpolateFilename;
 
-                string interpolatedContent = Interpolate(content, prefix, suffix, parameters, regex);
-                File.WriteAllText(path, interpolatedContent);
+                if (isInterpolateContent)
+                {
+                    string content = File.ReadAllText(path);
+                    string interpolatedContent = Interpolator.Interpolate(content, Prefix, Suffix, parameters, regex);
+                    File.WriteAllText(path, interpolatedContent);
+                }
+
+                if (isInterpolateFilename)
+                {
+                    string fileName = Path.GetFileName(path);
+                    string newFileName = Interpolate(fileName, Prefix, Suffix, parameters, regex);
+
+                    if (fileName != newFileName)
+                        FilesystemUtils.Rename(path, newFileName);
+                }
             }
         }
 
-        // Paths must be absolute
-        public void InterpolatePaths(List<string> paths, string prefix, string suffix, Dictionary<string, string> parameters)
+        public static string Interpolate(string str, string prefix, string suffix, Dictionary<string, string> parameters)
         {
-            if (paths.Count == 0 || !IsValidPrefixSuffix(prefix, suffix) || parameters.Count == 0)
-                return;
-
-            paths = _pathSelector.SortByDepthDescending(paths.Distinct().ToList());
+            if (string.IsNullOrEmpty(str) || !IsValidPrefixSuffix(prefix, suffix) || parameters.Count == 0)
+                return str;
 
             Regex regex = CreateInterpolationRegex(prefix, suffix, parameters.Keys);
 
-            foreach (string path in paths)
-            {
-                if (!FilesystemUtils.Exists(path))
-                    continue;
-
-                string fileName = Path.GetFileName(path);
-                string newFileName = Interpolate(fileName, prefix, suffix, parameters, regex);
-
-                if (fileName != newFileName)
-                    FilesystemUtils.Rename(path, newFileName);
-            }
+            return regex.Replace(str, match => parameters[RemovePrefixSuffix(match.Value, prefix, suffix)]);
         }
 
-        public string ToString(object val)
+        public static string Interpolate(string str, string prefix, string suffix, Dictionary<string, string> parameters, Regex regex)
+        {
+            if (string.IsNullOrEmpty(str) || !IsValidPrefixSuffix(prefix, suffix) || parameters.Count == 0)
+                return str;
+
+            return regex.Replace(str, match => parameters[RemovePrefixSuffix(match.Value, prefix, suffix)]);
+        }
+
+        public static string ToString(object? val)
         {
             if (val == null)
                 return "";
@@ -99,7 +143,16 @@ namespace Makr.Engine.Generation.Pipeline
             }
         }
 
-        public Regex CreateInterpolationRegex(string prefix, string suffix, IEnumerable<string> keys)
+        private Regex CreateInterpolationRegex(IEnumerable<string> keys)
+        {
+            string pattern = string.Join("|", keys
+                .OrderByDescending(k => k.Length)
+                .Select(k => Regex.Escape($"{Prefix}{k}{Suffix}"))
+            );
+            return new Regex(pattern);
+        }
+
+        private static Regex CreateInterpolationRegex(string prefix, string suffix, IEnumerable<string> keys)
         {
             string pattern = string.Join("|", keys
                 .OrderByDescending(k => k.Length)
@@ -108,7 +161,7 @@ namespace Makr.Engine.Generation.Pipeline
             return new Regex(pattern);
         }
 
-        public Regex CreateInterpolationRegex(string prefix, string suffix, List<string> keys)
+        private static Regex CreateInterpolationRegex(string prefix, string suffix, List<string> keys)
         {
             string pattern = string.Join("|", keys
                 .OrderByDescending(k => k.Length)
@@ -117,7 +170,7 @@ namespace Makr.Engine.Generation.Pipeline
             return new Regex(pattern);
         }
 
-        private string RemovePrefixSuffix(string str, string prefix, string suffix)
+        private static string RemovePrefixSuffix(string str, string prefix, string suffix)
         {
             if (str.StartsWith(prefix) && str.EndsWith(suffix))
             {
@@ -126,7 +179,15 @@ namespace Makr.Engine.Generation.Pipeline
             return str;
         }
 
-        public bool IsValidPrefixSuffix(string prefix, string suffix)
+        public bool IsValidPrefixSuffix()
+        {
+            if (string.IsNullOrWhiteSpace(Prefix) || string.IsNullOrWhiteSpace(Suffix))
+                return false;
+
+            return true;
+        }
+
+        public static bool IsValidPrefixSuffix(string prefix, string suffix)
         {
             if (string.IsNullOrWhiteSpace(prefix) || string.IsNullOrWhiteSpace(suffix))
                 return false;

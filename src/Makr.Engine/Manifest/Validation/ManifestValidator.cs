@@ -159,7 +159,7 @@ namespace Makr.Engine.Manifest.Validation
 
                 keys.Add(parameters.Parameters[i].Key);
 
-                if (parameters.Parameters[i].Type == null)
+                if (parameters.Parameters[i].Type == null || parameters.Parameters[i].Type == ParameterType.Null)
                 {
                     string field = "type";
                     diagnostics.AddError(
@@ -171,10 +171,12 @@ namespace Makr.Engine.Manifest.Validation
                     );
                 }
 
-                if (parameters.Parameters[i].DefaultValue == null)
+                string key = parameters.Parameters[i].Key;
+                bool hasDefaultValue = parameters.Parameters[i].DefaultValue != null;
+
+                if (!hasDefaultValue)
                     continue;
 
-                string key = parameters.Parameters[i].Key;
                 ParameterType valueType = ParameterTypeResolver.GetTypeFromObject(parameters.Parameters[i].DefaultValue);
 
                 if (parameters.Parameters[i].Type != valueType)
@@ -212,25 +214,12 @@ namespace Makr.Engine.Manifest.Validation
         public void ValidateInterpolation(TemplateInterpolation interpolation, MakrDiagnosticCollection diagnostics)
         {
             string manifestPath = "$.generation.interpolation";
-            bool hasPrefix = interpolation.Prefix != null;
-            bool hasSuffix = interpolation.Suffix != null;
+            bool hasDelimeter = interpolation.Delimeter != null;
             bool hasTargets = interpolation.Targets != null;
 
-            if (!hasPrefix)
+            if (!hasDelimeter)
             {
-                string field = "prefix";
-                diagnostics.AddError(
-                    MakrCode.MissingRequiredField,
-                    $"The required field `{field}` is missing in `{manifestPath}`",
-                    DiagnosticStage.Manifest,
-                    DiagnosticLocationType.Manifest,
-                    manifestPath
-                );
-            }
-
-            if (!hasSuffix)
-            {
-                string field = "suffix";
+                string field = "delimeter";
                 diagnostics.AddError(
                     MakrCode.MissingRequiredField,
                     $"The required field `{field}` is missing in `{manifestPath}`",
@@ -245,25 +234,54 @@ namespace Makr.Engine.Manifest.Validation
                 string field = "targets";
                 diagnostics.AddWarning(
                     MakrCode.MissingRequiredField,
-                    $"The field `{field}` is missing in `{manifestPath}`",
+                    $"The required field `{field}` is missing in `{manifestPath}`",
                     DiagnosticStage.Manifest,
                     DiagnosticLocationType.Manifest,
                     manifestPath
                 );
             }
 
+            if (hasDelimeter)
+                ValidateInterpolationDelimeter(interpolation.Delimeter, diagnostics);
+
             if (hasTargets)
                 ValidateInterpolationTargets(interpolation.Targets, diagnostics);
         }
 
-        public void ValidateInterpolationTargets(TemplateInterpolationTarget targets,  MakrDiagnosticCollection diagnostics)
+        public void ValidateInterpolationDelimeter(TemplateDelimeter delimeter, MakrDiagnosticCollection diagnostics)
+        {
+            string manifestPath = "$.generation.interpolation.delimeter";
+            bool hasPrefix = delimeter.Prefix != null;
+            bool hasSuffix = delimeter.Suffix != null;
+
+            if (!hasPrefix)
+            {
+                string field = "prefix";
+                diagnostics.AddWarning(
+                    MakrCode.MissingRequiredField,
+                    $"The required field `{field}` is missing in `{manifestPath}`",
+                    DiagnosticStage.Manifest,
+                    DiagnosticLocationType.Manifest,
+                    manifestPath
+                );
+            }
+
+            if (!hasSuffix)
+            {
+                string field = "suffix";
+                diagnostics.AddWarning(
+                    MakrCode.MissingRequiredField,
+                    $"The required field `{field}` is missing in `{manifestPath}`",
+                    DiagnosticStage.Manifest,
+                    DiagnosticLocationType.Manifest,
+                    manifestPath
+                );
+            }
+        }
+
+        public void ValidateInterpolationTargets(List<TemplateInterpolationTarget> targets,  MakrDiagnosticCollection diagnostics)
         {
             string manifestPath = "$.generation.interpolation.targets";
-            bool hasParameters = (targets.Parameters != null && targets.Parameters.Count > 0);
-            bool hasContents = targets.Contents != null;
-            bool hasFilenames = targets.Filenames != null;
-
-            
         }
     }
 }

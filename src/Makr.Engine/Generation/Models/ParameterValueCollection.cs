@@ -11,29 +11,19 @@ namespace Makr.Engine.Generation.Models
     public class ParameterValueCollection
     {
         public List<ParameterValue> Parameters { get; private set; } = new List<ParameterValue>();
-        private Dictionary<string, int> _parameterMap = new Dictionary<string, int>();
+        private Dictionary<string, ParameterValue> _parameterMap = new Dictionary<string, ParameterValue>();
 
         public static ParameterValueCollection FromList(List<ParameterValue> parameters)
         {
             var collection = new ParameterValueCollection();
-            collection.Parameters = parameters;
-
-            List<string> duplicates = new List<string>();
-            for (int i = 0; i < parameters.Count; i++)
+            
+            foreach (var parameter in parameters)
             {
-                var parameter = parameters[i];
-
                 if (collection._parameterMap.ContainsKey(parameter.Key))
-                {
-                    duplicates.Add(parameter.Key);
-                }
+                    continue;
 
-                collection._parameterMap[parameter.Key] = i;
-            }
-
-            if (duplicates.Count > 0)
-            {
-                throw new DuplicateParameterException(duplicates);
+                collection.Parameters.Add(parameter);
+                collection._parameterMap.Add(parameter.Key, parameter);
             }
 
             return collection;
@@ -42,63 +32,55 @@ namespace Makr.Engine.Generation.Models
         public static ParameterValueCollection FromList(List<TemplateParameter> parameters)
         {
             var collection = new ParameterValueCollection();
-            collection.Parameters = parameters.Select(p => new ParameterValue()
+            List<ParameterValue> values = parameters.Select(p => new ParameterValue()
             {
                 Key = p.Key,
                 Value = p.DefaultValue
             }).ToList();
 
-            List<string> duplicates = new List<string>();
-            for (int i = 0; i < parameters.Count; i++)
+            foreach (var parameter in values)
             {
-                var parameter = parameters[i];
-
                 if (collection._parameterMap.ContainsKey(parameter.Key))
-                {
-                    duplicates.Add(parameter.Key);
-                }
+                    continue;
 
-                collection._parameterMap[parameter.Key] = i;
-            }
-
-            if (duplicates.Count > 0)
-            {
-                throw new DuplicateParameterException(duplicates);
+                collection.Parameters.Add(parameter);
+                collection._parameterMap.Add(parameter.Key, parameter);
             }
 
             return collection;
         }
 
+        public object? GetValue(int index)
+        {
+            return Parameters[index].Value;
+        }
+
+        public object? GetValueByKey(string key)
+        {
+            return _parameterMap[key];
+        }
+
         public void SetParameters(List<ParameterValue> parameters)
         {
-            Parameters = parameters;
-            _parameterMap.Clear();
-
-            List<string> duplicates = new List<string>();
-            for (int i = 0; i < Parameters.Count; i++)
+            foreach (var parameter in parameters)
             {
-                if (_parameterMap.ContainsKey(Parameters[i].Key))
-                {
-                    duplicates.Add(Parameters[i].Key);
-                }
+                if (_parameterMap.ContainsKey(parameter.Key))
+                    continue;
 
-                _parameterMap[Parameters[i].Key] = i;
-            }
-
-            if (duplicates.Count > 0)
-            {
-                throw new DuplicateParameterException(duplicates);
+                Parameters.Add(parameter);
+                _parameterMap.Add(parameter.Key, parameter);
             }
         }
 
-        public void SetParameter(string key, object? value)
+        public bool SetParameter(string key, object? value)
         {
             if (!_parameterMap.ContainsKey(key))
             {
-                throw new ParameterNotFoundException(key);
+                return false;
             }
-            int index = _parameterMap[key];
-            Parameters[index].Value = value;
+
+            _parameterMap[key].Value = value;
+            return true;
         }
 
         public bool AddParameter(ParameterValue parameter)
@@ -109,7 +91,7 @@ namespace Makr.Engine.Generation.Models
             }
 
             Parameters.Add(parameter);
-            _parameterMap[parameter.Key] = Parameters.Count - 1;
+            _parameterMap[parameter.Key] = parameter;
             return true;
         }
 
@@ -120,8 +102,7 @@ namespace Makr.Engine.Generation.Models
                 return false;
             }
 
-            int index = _parameterMap[parameter.Key];
-            Parameters.RemoveAt(index);
+            Parameters.Remove(parameter);
             _parameterMap.Remove(parameter.Key);
             return true;
         }
@@ -133,9 +114,14 @@ namespace Makr.Engine.Generation.Models
                 return false;
             }
 
-            int index = _parameterMap[key];
+            int index = Parameters.FindIndex(p => p.Key == key);
+
+            if (index < 0)
+                return false;
+
             Parameters.RemoveAt(index);
             _parameterMap.Remove(key);
+
             return true;
         }
 

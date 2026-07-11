@@ -1,25 +1,25 @@
 ﻿using Makr.Engine;
 using Makr.Engine.Shared.Utilities;
 
-string templatePath = Path.GetFullPath(Path.Combine(FilesystemUtils.GetParentDirectory(Directory.GetCurrentDirectory(), 5), "templates", "pythont"));
+string templatePath = Path.GetFullPath(Path.Combine(FilesystemUtils.GetParentDirectory(Directory.GetCurrentDirectory(), 5), "templates", "python"));
+string initPath = Path.GetFullPath(Path.Combine(FilesystemUtils.GetParentDirectory(Directory.GetCurrentDirectory(), 5), "init-test"));
 
 Console.WriteLine($"Template Root: {templatePath}");
+Console.WriteLine($"Init Root: {initPath}");
 
 MakrTemplate template = await MakrTemplate.LoadAsync(templatePath);
-if (template.HasErrors())
-{
-    Console.WriteLine("Template has errors");
-    return;
-}
-template.HasParameter("project_name");
+template.SetParameter("project", "Cool Project");
+template.SetParameter("withUnitTests", false);
 
-Console.WriteLine(template.Name);
-Console.WriteLine(template.Author);
-Console.WriteLine(template.Description);
-
-foreach (var item in template.GetAvailableParameters())
+foreach (var diagnostic in template.GetDiagnostics())
 {
-    Console.WriteLine($"Parameter: {item}");
+    Console.WriteLine("=====================");
+    Console.WriteLine($"Code: {diagnostic.Code}");
+    Console.WriteLine($"Stage: {diagnostic.Stage.ToString()}");
+    Console.WriteLine($"Severity: {diagnostic.Severity.ToString()}");
+    Console.WriteLine($"Message: {diagnostic.Message}");
+    Console.WriteLine($"Location Type: {diagnostic.Location.Type.ToString()}");
+    Console.WriteLine($"Location: {diagnostic.Location.Value}");
 }
 
 // Makr
