@@ -9,7 +9,10 @@ Console.WriteLine($"Init Root: {initPath}");
 
 MakrTemplate template = await MakrTemplate.LoadAsync(templatePath);
 template.SetParameter("project", "Cool Project");
+template.SetParameter("author", "Michael");
 template.SetParameter("withUnitTests", false);
+
+template.Generate(initPath);
 
 foreach (var diagnostic in template.GetDiagnostics())
 {

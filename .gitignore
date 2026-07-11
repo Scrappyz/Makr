@@ -59,3 +59,5 @@ Thumbs.db
 
 # IntelliJ
 *.iml
+
+init-test/
