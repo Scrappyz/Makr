@@ -46,6 +46,14 @@ namespace Makr.Engine.Diagnostic.Models
             _severityIndex[diagnostic.Severity].Add(diagnostic);
         }
 
+        public void AddRange(List<MakrDiagnostic> diagnostics)
+        {
+            foreach (MakrDiagnostic diagnostic in diagnostics)
+            {
+                Add(diagnostic);
+            }
+        }
+
         public void AddInfo(string code, string message, DiagnosticStage stage, DiagnosticLocation location = null)
         {
             MakrDiagnostic diagnostic = new MakrDiagnostic(code, stage, DiagnosticSeverity.Info, message, location);

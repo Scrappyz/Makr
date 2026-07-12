@@ -1,4 +1,7 @@
-﻿using Makr.Engine.Shared.Parameters;
+﻿using Makr.Engine.Diagnostic.Codes;
+using Makr.Engine.Diagnostic.Enums;
+using Makr.Engine.Diagnostic.Models;
+using Makr.Engine.Shared.Parameters;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -56,6 +59,24 @@ namespace Makr.Engine.Generation.Models
         {
             _value = null;
             IsAssigned = false;
+        }
+
+        public List<MakrDiagnostic> Validate(DiagnosticStage stage)
+        {
+            List<MakrDiagnostic> diagnostics = new List<MakrDiagnostic>();
+
+            if (!IsAssigned && IsRequired)
+            {
+                diagnostics.Add(new MakrDiagnostic(
+                    MakrCode.MissingRequiredParameter,
+                    stage,
+                    DiagnosticSeverity.Error,
+                    $"The required parameter `{Key}` was not supplied a value",
+                    null
+                ));
+            }
+
+            return diagnostics;
         }
     }
 }

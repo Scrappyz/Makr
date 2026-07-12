@@ -111,6 +111,22 @@ namespace Makr.Engine
             ManifestValidator manifestValidator = new ManifestValidator();
             manifestValidator.Validate(manifest, diagnostics);
 
+            if (diagnostics.HasErrors())
+            {
+                return new MakrTemplate
+                {
+                    Path = templatePath,
+                    Name = manifest.Metadata.Name,
+                    Author = manifest.Metadata.Author,
+                    Description = TemplateHelper.ConcatenateMultilineString(manifest.Metadata.Description),
+                    _manifest = manifest,
+                    _diagnostics = diagnostics
+                };
+            }
+
+            // Create parameter values
+            ParameterValueCollection parameters = ParameterValueCollection.FromList(manifest.Parameters.Parameters);
+
             return new MakrTemplate
             {
                 Path = templatePath,
@@ -118,7 +134,7 @@ namespace Makr.Engine
                 Author = manifest.Metadata.Author,
                 Description = TemplateHelper.ConcatenateMultilineString(manifest.Metadata.Description),
                 _manifest = manifest,
-                _parameterValues = ParameterValueCollection.FromList(manifest.Parameters.Parameters),
+                _parameterValues = parameters,
                 _diagnostics = diagnostics
             };
         }
@@ -130,6 +146,8 @@ namespace Makr.Engine
 
         public bool Generate(string outputDirectory, bool force = false)
         {
+            _parameterValues.Validate(_diagnostics, DiagnosticStage.Generation);
+
             if (HasErrors())
                 return false;
 
@@ -160,7 +178,7 @@ namespace Makr.Engine
             {
                 _diagnostics.AddError(
                     MakrCode.OutputDirectoryNotEmpty,
-                    $"Cannot generate template inside a populated directory.",
+                    $"Cannot generate template inside a populated directory",
                     DiagnosticStage.Generation,
                     DiagnosticLocationType.Filepath,
                     initPath
@@ -193,14 +211,12 @@ namespace Makr.Engine
 
         public bool SetParameter(string key, object? value)
         {
-            TemplateParameterCollection parameters = _manifest.Parameters;
-
-            if (!parameters.ContainsParameter(key))
+            if (!_parameterValues.ContainsParameter(key))
             {
-                _diagnostics.AddWarning(
+                _diagnostics.AddError(
                     MakrCode.ParameterNotFound,
-                    $"Parameter not found: {key}",
-                    DiagnosticStage.Generation,
+                    $"The parameter `{key}` does not exist",
+                    DiagnosticStage.Configuration,
                     DiagnosticLocationType.Code,
                     "MakrTemplate.SetParameter"
                 );
@@ -208,24 +224,20 @@ namespace Makr.Engine
                 return false;
             }
 
-            ParameterType parameterType = parameters.GetParameterType(key);
-            ParameterType parameterValueType = ParameterTypeResolver.GetTypeFromObject(value);
-
-            if (parameterType != parameterValueType)
+            ParameterValue parameter = _parameterValues.GetByKey(key);
+            ParameterType valueType = ParameterTypeResolver.GetTypeFromObject(value);
+            if (parameter.Type != valueType)
             {
                 _diagnostics.AddError(
                     MakrCode.ParameterTypeMismatch,
-                    $"Parameter type mismatch for '{key}': expected {ParameterTypeResolver.ToString(parameterType)}, got {ParameterTypeResolver.ToString(parameterValueType)}",
-                    DiagnosticStage.Generation,
-                    DiagnosticLocationType.Code,
-                    "MakrTemplate.SetParameter"
+                    $"The expected type for `{parameter.Key}` was `{ParameterTypeResolver.ToString(parameter.Type)}` but `{ParameterTypeResolver.ToString(valueType)}` was provided",
+                    DiagnosticStage.Configuration
                 );
 
                 return false;
             }
 
-            _parameterValues.SetParameter(key, value);
-            return true;
+            return _parameterValues.SetParameter(key, value);
         }
 
         public HashSet<string> GetAvailableParameters()
@@ -297,6 +309,21 @@ namespace Makr.Engine
             return _diagnostics.Count();
         }
 
+        public int GetInfoCount()
+        {
+            return _diagnostics.CountBySeverity(DiagnosticSeverity.Info);
+        }
+
+        public int GetWarningCount()
+        {
+            return _diagnostics.CountBySeverity(DiagnosticSeverity.Warning);
+        }
+
+        public int GetErrorCount()
+        {
+            return _diagnostics.CountBySeverity(DiagnosticSeverity.Error);
+        }
+
         public MakrDiagnostic? GetLastInfo()
         {
             return _diagnostics.GetLastInfo();
@@ -310,6 +337,21 @@ namespace Makr.Engine
         public MakrDiagnostic? GetLastError()
         {
             return _diagnostics.GetLastError();
+        }
+
+        public void PrintDiagnostics()
+        {
+            Console.WriteLine($"Info: {GetInfoCount()}, Warnings: {GetWarningCount()}, Errors: {GetErrorCount()}");
+            foreach (var diagnostic in _diagnostics.GetDiagnostics())
+            {
+                Console.WriteLine("=====================");
+                Console.WriteLine($"Code: {diagnostic.Code}");
+                Console.WriteLine($"Stage: {diagnostic.Stage.ToString()}");
+                Console.WriteLine($"Severity: {diagnostic.Severity.ToString()}");
+                Console.WriteLine($"Message: {diagnostic.Message}");
+                Console.WriteLine($"Location Type: {diagnostic.Location?.Type.ToString()}");
+                Console.WriteLine($"Location: {diagnostic.Location?.Value}");
+            }
         }
     }
 }

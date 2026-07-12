@@ -1,4 +1,7 @@
-﻿using Makr.Engine.Generation.Exceptions;
+﻿using Makr.Engine.Diagnostic.Codes;
+using Makr.Engine.Diagnostic.Enums;
+using Makr.Engine.Diagnostic.Models;
+using Makr.Engine.Generation.Exceptions;
 using Makr.Engine.Manifest.Exceptions;
 using Makr.Engine.Manifest.Models;
 using Makr.Engine.Shared.Exceptions;
@@ -50,6 +53,16 @@ namespace Makr.Engine.Generation.Models
             }
 
             return collection;
+        }
+
+        public ParameterValue Get(int index)
+        {
+            return Parameters[index];
+        }
+
+        public ParameterValue GetByKey(string key)
+        {
+            return _parameterMap[key];
         }
 
         public object? GetValue(int index)
@@ -139,6 +152,14 @@ namespace Makr.Engine.Generation.Models
         public List<ParameterValue> ToList()
         {
             return new List<ParameterValue>(Parameters);
+        }
+
+        public void Validate(MakrDiagnosticCollection diagnostics, DiagnosticStage stage)
+        {
+            foreach (ParameterValue parameter in Parameters)
+            {
+                diagnostics.AddRange(parameter.Validate(stage));
+            }
         }
     }
 }
