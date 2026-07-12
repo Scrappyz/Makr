@@ -23,7 +23,7 @@ namespace Makr.Engine.Generation.Models
                     continue;
 
                 collection.Parameters.Add(parameter);
-                collection._parameterMap.Add(parameter.Key, parameter);
+                collection._parameterMap[parameter.Key] = parameter;
             }
 
             return collection;
@@ -32,19 +32,21 @@ namespace Makr.Engine.Generation.Models
         public static ParameterValueCollection FromList(List<TemplateParameter> parameters)
         {
             var collection = new ParameterValueCollection();
-            List<ParameterValue> values = parameters.Select(p => new ParameterValue()
-            {
-                Key = p.Key,
-                Value = p.DefaultValue
-            }).ToList();
-
-            foreach (var parameter in values)
+            
+            foreach (var parameter in parameters)
             {
                 if (collection._parameterMap.ContainsKey(parameter.Key))
                     continue;
 
-                collection.Parameters.Add(parameter);
-                collection._parameterMap.Add(parameter.Key, parameter);
+                ParameterValue value = new ParameterValue(
+                    parameter.Key,
+                    parameter.Type,
+                    parameter.DefaultValue,
+                    parameter.Required
+                );
+
+                collection.Parameters.Add(value);
+                collection._parameterMap[parameter.Key] = value;
             }
 
             return collection;
@@ -57,7 +59,7 @@ namespace Makr.Engine.Generation.Models
 
         public object? GetValueByKey(string key)
         {
-            return _parameterMap[key];
+            return _parameterMap[key].Value;
         }
 
         public void SetParameters(List<ParameterValue> parameters)
@@ -68,7 +70,7 @@ namespace Makr.Engine.Generation.Models
                     continue;
 
                 Parameters.Add(parameter);
-                _parameterMap.Add(parameter.Key, parameter);
+                _parameterMap[parameter.Key] = parameter;
             }
         }
 
@@ -79,8 +81,7 @@ namespace Makr.Engine.Generation.Models
                 return false;
             }
 
-            _parameterMap[key].Value = value;
-            return true;
+            return _parameterMap[key].SetValue(value);
         }
 
         public bool AddParameter(ParameterValue parameter)
