@@ -5,6 +5,7 @@ using Makr.Engine.Generation.Exceptions;
 using Makr.Engine.Manifest.Exceptions;
 using Makr.Engine.Manifest.Models;
 using Makr.Engine.Shared.Exceptions;
+using Makr.Engine.Shared.Parameters;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -16,9 +17,18 @@ namespace Makr.Engine.Generation.Models
         public List<ParameterValue> Parameters { get; private set; } = new List<ParameterValue>();
         private Dictionary<string, ParameterValue> _parameterMap = new Dictionary<string, ParameterValue>();
 
-        public static ParameterValueCollection FromList(List<ParameterValue> parameters)
+        private MakrDiagnosticCollection? _diagnostics;
+
+        public ParameterValueCollection() { }
+
+        public ParameterValueCollection(MakrDiagnosticCollection? diagnostics)
         {
-            var collection = new ParameterValueCollection();
+            _diagnostics = diagnostics;
+        }
+
+        public static ParameterValueCollection FromList(List<ParameterValue> parameters, MakrDiagnosticCollection? diagnostics = null)
+        {
+            var collection = new ParameterValueCollection(diagnostics);
             
             foreach (var parameter in parameters)
             {
@@ -32,9 +42,9 @@ namespace Makr.Engine.Generation.Models
             return collection;
         }
 
-        public static ParameterValueCollection FromList(List<TemplateParameter> parameters)
+        public static ParameterValueCollection FromList(List<TemplateParameter> parameters, MakrDiagnosticCollection? diagnostics = null)
         {
-            var collection = new ParameterValueCollection();
+            var collection = new ParameterValueCollection(diagnostics);
             
             foreach (var parameter in parameters)
             {
@@ -75,26 +85,40 @@ namespace Makr.Engine.Generation.Models
             return _parameterMap[key].Value;
         }
 
-        public void SetParameters(List<ParameterValue> parameters)
-        {
-            foreach (var parameter in parameters)
-            {
-                if (_parameterMap.ContainsKey(parameter.Key))
-                    continue;
-
-                Parameters.Add(parameter);
-                _parameterMap[parameter.Key] = parameter;
-            }
-        }
-
         public bool SetParameter(string key, object? value)
         {
             if (!_parameterMap.ContainsKey(key))
             {
+                _diagnostics?.AddError(
+                    MakrCode.ParameterNotFound,
+                    $"The parameter `{key}` does not exist",
+                    DiagnosticStage.Configuration,
+                    DiagnosticLocationType.Code,
+                    "MakrTemplate.SetParameter"
+                );
+
+                return false;
+            }
+
+            ParameterValue parameter = _parameterMap[key];
+            ParameterType valueType = ParameterTypeResolver.GetTypeFromObject(value);
+            if (parameter.Type != valueType)
+            {
+                _diagnostics?.AddError(
+                    MakrCode.ParameterTypeMismatch,
+                    $"The expected type for `{parameter.Key}` is `{ParameterTypeResolver.ToString(parameter.Type)}` but `{ParameterTypeResolver.ToString(valueType)}` was provided",
+                    DiagnosticStage.Configuration
+                );
+
                 return false;
             }
 
             return _parameterMap[key].SetValue(value);
+        }
+
+        public void SetDiagnostic(MakrDiagnosticCollection diagnostics)
+        {
+            _diagnostics = diagnostics;
         }
 
         public bool AddParameter(ParameterValue parameter)
@@ -154,11 +178,11 @@ namespace Makr.Engine.Generation.Models
             return new List<ParameterValue>(Parameters);
         }
 
-        public void Validate(MakrDiagnosticCollection diagnostics, DiagnosticStage stage)
+        public void Validate(DiagnosticStage stage)
         {
             foreach (ParameterValue parameter in Parameters)
             {
-                diagnostics.AddRange(parameter.Validate(stage));
+                _diagnostics?.AddRange(parameter.Validate(stage));
             }
         }
     }

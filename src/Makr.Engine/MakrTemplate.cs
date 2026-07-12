@@ -16,6 +16,7 @@ namespace Makr.Engine
 {
     public class MakrTemplate
     {
+        #region Members
         public string Path { get; private set; }
         public string Name { get; private set; }
         public string Author { get; private set; }
@@ -27,9 +28,13 @@ namespace Makr.Engine
 
         private readonly PathSelector _pathSelector = new PathSelector();
         private readonly RuleEvaluator _ruleEvaluator = new RuleEvaluator();
+        #endregion
 
+        #region Constructors
         private MakrTemplate() { }
+        #endregion
 
+        #region Loading
         public static async Task<MakrTemplate> LoadAsync(string templatePath)
         {
             MakrDiagnosticCollection diagnostics = new MakrDiagnosticCollection();
@@ -108,8 +113,8 @@ namespace Makr.Engine
                 };
             }
 
-            ManifestValidator manifestValidator = new ManifestValidator();
-            manifestValidator.Validate(manifest, diagnostics);
+            ManifestValidator manifestValidator = new ManifestValidator(manifest, diagnostics);
+            manifestValidator.Validate();
 
             if (diagnostics.HasErrors())
             {
@@ -125,7 +130,7 @@ namespace Makr.Engine
             }
 
             // Create parameter values
-            ParameterValueCollection parameters = ParameterValueCollection.FromList(manifest.Parameters.Parameters);
+            ParameterValueCollection parameters = ParameterValueCollection.FromList(manifest.Parameters.Parameters, diagnostics);
 
             return new MakrTemplate
             {
@@ -143,10 +148,12 @@ namespace Makr.Engine
         {
             return LoadAsync(templatePath).GetAwaiter().GetResult();
         }
+        #endregion
 
+        #region Generation
         public bool Generate(string outputDirectory, bool force = false)
         {
-            _parameterValues.Validate(_diagnostics, DiagnosticStage.Generation);
+            _parameterValues.Validate(DiagnosticStage.Generation);
 
             if (HasErrors())
                 return false;
@@ -208,38 +215,9 @@ namespace Makr.Engine
 
             return true;
         }
+        #endregion
 
-        public bool SetParameter(string key, object? value)
-        {
-            if (!_parameterValues.ContainsParameter(key))
-            {
-                _diagnostics.AddError(
-                    MakrCode.ParameterNotFound,
-                    $"The parameter `{key}` does not exist",
-                    DiagnosticStage.Configuration,
-                    DiagnosticLocationType.Code,
-                    "MakrTemplate.SetParameter"
-                );
-
-                return false;
-            }
-
-            ParameterValue parameter = _parameterValues.GetByKey(key);
-            ParameterType valueType = ParameterTypeResolver.GetTypeFromObject(value);
-            if (parameter.Type != valueType)
-            {
-                _diagnostics.AddError(
-                    MakrCode.ParameterTypeMismatch,
-                    $"The expected type for `{parameter.Key}` was `{ParameterTypeResolver.ToString(parameter.Type)}` but `{ParameterTypeResolver.ToString(valueType)}` was provided",
-                    DiagnosticStage.Configuration
-                );
-
-                return false;
-            }
-
-            return _parameterValues.SetParameter(key, value);
-        }
-
+        #region Getters
         public HashSet<string> GetAvailableParameters()
         {
             return _manifest.Parameters.Parameters.Select(p => p.Key).ToHashSet();
@@ -278,7 +256,16 @@ namespace Makr.Engine
 
             return result;
         }
+        #endregion
 
+        #region Setters
+        public bool SetParameter(string key, object? value)
+        {
+            return _parameterValues.SetParameter(key, value);
+        }
+        #endregion
+
+        #region Checkers
         public bool HasParameter(string key)
         {
             return _manifest.Parameters.ContainsParameter(key);
@@ -293,7 +280,9 @@ namespace Makr.Engine
         {
             return _diagnostics.HasErrors();
         }
+        #endregion
 
+        #region Diagnostics
         public List<MakrDiagnostic> GetDiagnostics()
         {
             return _diagnostics.GetDiagnostics();
@@ -353,5 +342,6 @@ namespace Makr.Engine
                 Console.WriteLine($"Location: {diagnostic.Location?.Value}");
             }
         }
+        #endregion
     }
 }
