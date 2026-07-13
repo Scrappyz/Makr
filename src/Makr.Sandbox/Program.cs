@@ -1,4 +1,5 @@
 ﻿using Makr.Engine;
+using Makr.Engine.Diagnostic.Models;
 using Makr.Engine.Shared.Utilities;
 
 string templatePath = Path.GetFullPath(Path.Combine(FilesystemUtils.GetParentDirectory(Directory.GetCurrentDirectory(), 5), "templates", "python"));
@@ -12,7 +13,7 @@ template.SetParameter("project", "Cool Project");
 template.SetParameter("author", "Michael");
 template.SetParameter("withUnitTests", true);
 
-template.Generate(initPath, true);
+template.Generate(initPath);
 //template.SetParameter("withUnitTests", false);
 //template.Generate(initPath);
 

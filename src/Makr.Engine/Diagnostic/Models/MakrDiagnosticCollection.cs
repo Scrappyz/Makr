@@ -2,10 +2,11 @@
 using System.Collections.Generic;
 using System.Text;
 using Makr.Engine.Diagnostic.Enums;
+using Makr.Engine.Diagnostic.Interfaces;
 
 namespace Makr.Engine.Diagnostic.Models
 {
-    public class MakrDiagnosticCollection
+    public class MakrDiagnosticCollection : IDiagnosticCollection
     {
         private List<MakrDiagnostic> _diagnostics = new List<MakrDiagnostic>();
 
@@ -21,13 +22,59 @@ namespace Makr.Engine.Diagnostic.Models
         {
             [DiagnosticSeverity.Info] = [],
             [DiagnosticSeverity.Warning] = [],
-            [DiagnosticSeverity.Error] = []
+            [DiagnosticSeverity.Error] = [],
+            [DiagnosticSeverity.Critical] = []
         };
+
+        public int Count
+        {
+            get => _diagnostics.Count;
+        }
+
+        public int InfoCount
+        {
+            get => _severityIndex[DiagnosticSeverity.Info].Count;
+        }
+
+        public int WarningCount
+        {
+            get => _severityIndex[DiagnosticSeverity.Warning].Count;
+        }
+
+        public int ErrorCount
+        {
+            get => _severityIndex[DiagnosticSeverity.Error].Count;
+        }
+
+        public int CriticalCount
+        {
+            get => _severityIndex[DiagnosticSeverity.Critical].Count;
+        }
+
+        public bool HasInfo
+        {
+            get => _severityIndex[DiagnosticSeverity.Info].Count > 0;
+        }
+
+        public bool HasWarning
+        {
+            get => _severityIndex[DiagnosticSeverity.Warning].Count > 0;
+        }
+
+        public bool HasError
+        {
+            get => _severityIndex[DiagnosticSeverity.Error].Count > 0 || _severityIndex[DiagnosticSeverity.Critical].Count > 0;
+        }
+
+        public bool HasCritical
+        {
+            get => _severityIndex[DiagnosticSeverity.Critical].Count > 0;
+        }
 
         #region Getters
         public MakrDiagnostic Get(int index) => _diagnostics[index];
 
-        public List<MakrDiagnostic> GetDiagnostics() => _diagnostics;
+        public IReadOnlyList<MakrDiagnostic> GetDiagnostics() => _diagnostics;
 
         public MakrDiagnostic? GetLastDiagnostic() => _diagnostics.Count > 0 ? _diagnostics[^1] : null;
 
@@ -54,7 +101,15 @@ namespace Makr.Engine.Diagnostic.Models
             }
         }
 
-        public void AddInfo(string code, string message, DiagnosticStage stage, DiagnosticLocation location = null)
+        public void AddInfo(string code, string message, DiagnosticStage stage)
+        {
+            MakrDiagnostic diagnostic = new MakrDiagnostic(code, stage, DiagnosticSeverity.Info, message, null);
+            _diagnostics.Add(diagnostic);
+            _stageIndex[diagnostic.Stage].Add(diagnostic);
+            _severityIndex[diagnostic.Severity].Add(diagnostic);
+        }
+
+        public void AddInfo(string code, string message, DiagnosticStage stage, DiagnosticLocation location)
         {
             MakrDiagnostic diagnostic = new MakrDiagnostic(code, stage, DiagnosticSeverity.Info, message, location);
             _diagnostics.Add(diagnostic);
@@ -70,7 +125,15 @@ namespace Makr.Engine.Diagnostic.Models
             _severityIndex[diagnostic.Severity].Add(diagnostic);
         }
 
-        public void AddWarning(string code, string message, DiagnosticStage stage, DiagnosticLocation location = null)
+        public void AddWarning(string code, string message, DiagnosticStage stage)
+        {
+            MakrDiagnostic diagnostic = new MakrDiagnostic(code, stage, DiagnosticSeverity.Warning, message, null);
+            _diagnostics.Add(diagnostic);
+            _stageIndex[diagnostic.Stage].Add(diagnostic);
+            _severityIndex[diagnostic.Severity].Add(diagnostic);
+        }
+
+        public void AddWarning(string code, string message, DiagnosticStage stage, DiagnosticLocation location)
         {
             MakrDiagnostic diagnostic = new MakrDiagnostic(code, stage, DiagnosticSeverity.Warning, message, location);
             _diagnostics.Add(diagnostic);
@@ -86,7 +149,15 @@ namespace Makr.Engine.Diagnostic.Models
             _severityIndex[diagnostic.Severity].Add(diagnostic);
         }
 
-        public void AddError(string code, string message, DiagnosticStage stage, DiagnosticLocation location = null)
+        public void AddError(string code, string message, DiagnosticStage stage)
+        {
+            MakrDiagnostic diagnostic = new MakrDiagnostic(code, stage, DiagnosticSeverity.Error, message, null);
+            _diagnostics.Add(diagnostic);
+            _stageIndex[diagnostic.Stage].Add(diagnostic);
+            _severityIndex[diagnostic.Severity].Add(diagnostic);
+        }
+
+        public void AddError(string code, string message, DiagnosticStage stage, DiagnosticLocation location)
         {
             MakrDiagnostic diagnostic = new MakrDiagnostic(code, stage, DiagnosticSeverity.Error, message, location);
             _diagnostics.Add(diagnostic);
@@ -117,11 +188,6 @@ namespace Makr.Engine.Diagnostic.Models
         #endregion
 
         #region Checkers
-        public int Count()
-        {
-            return _diagnostics.Count;
-        }
-
         public int CountByStage(DiagnosticStage stage)
         {
             return _stageIndex[stage].Count;
@@ -130,26 +196,6 @@ namespace Makr.Engine.Diagnostic.Models
         public int CountBySeverity(DiagnosticSeverity severity)
         {
             return _severityIndex[severity].Count;
-        }
-
-        public bool HasDiagnostics()
-        {
-            return _diagnostics.Count > 0;
-        }
-
-        public bool HasInfo()
-        {
-            return _severityIndex[DiagnosticSeverity.Info].Count > 0;
-        }
-
-        public bool HasWarnings()
-        {
-            return _severityIndex[DiagnosticSeverity.Warning].Count > 0;
-        }
-
-        public bool HasErrors()
-        {
-            return _severityIndex[DiagnosticSeverity.Error].Count > 0;
         }
         #endregion
 

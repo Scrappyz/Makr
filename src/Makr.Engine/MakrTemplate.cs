@@ -116,7 +116,7 @@ namespace Makr.Engine
             ManifestValidator manifestValidator = new ManifestValidator(manifest, diagnostics);
             manifestValidator.Validate();
 
-            if (diagnostics.HasErrors())
+            if (diagnostics.HasError)
             {
                 return new MakrTemplate
                 {
@@ -273,17 +273,17 @@ namespace Makr.Engine
 
         public bool HasWarnings()
         {
-            return _diagnostics.HasWarnings();
+            return _diagnostics.HasWarning;
         }
 
         public bool HasErrors()
         {
-            return _diagnostics.HasErrors();
+            return _diagnostics.HasError;
         }
         #endregion
 
         #region Diagnostics
-        public List<MakrDiagnostic> GetDiagnostics()
+        public IReadOnlyList<MakrDiagnostic> GetDiagnostics()
         {
             return _diagnostics.GetDiagnostics();
         }
@@ -295,7 +295,7 @@ namespace Makr.Engine
 
         public int GetDiagnosticCount()
         {
-            return _diagnostics.Count();
+            return _diagnostics.Count;
         }
 
         public int GetInfoCount()

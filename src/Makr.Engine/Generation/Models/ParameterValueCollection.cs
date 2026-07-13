@@ -1,5 +1,6 @@
 ﻿using Makr.Engine.Diagnostic.Codes;
 using Makr.Engine.Diagnostic.Enums;
+using Makr.Engine.Diagnostic.Interfaces;
 using Makr.Engine.Diagnostic.Models;
 using Makr.Engine.Generation.Exceptions;
 using Makr.Engine.Manifest.Exceptions;
@@ -17,11 +18,11 @@ namespace Makr.Engine.Generation.Models
         public List<ParameterValue> Parameters { get; private set; } = new List<ParameterValue>();
         private Dictionary<string, ParameterValue> _parameterMap = new Dictionary<string, ParameterValue>();
 
-        private MakrDiagnosticCollection? _diagnostics;
+        private IDiagnosticWriter? _diagnostics;
 
         public ParameterValueCollection() { }
 
-        public ParameterValueCollection(MakrDiagnosticCollection? diagnostics)
+        public ParameterValueCollection(IDiagnosticWriter? diagnostics)
         {
             _diagnostics = diagnostics;
         }

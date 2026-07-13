@@ -1,4 +1,5 @@
-﻿using Makr.Engine.Generation.Models;
+﻿using Makr.Engine.Diagnostic.Interfaces;
+using Makr.Engine.Generation.Models;
 using Makr.Engine.Manifest.Models;
 using Makr.Engine.Shared.Enums;
 using Makr.Engine.Shared.Utilities;
@@ -19,12 +20,21 @@ namespace Makr.Engine.Generation.Pipeline
 
         private readonly PathSelector _pathSelector = new PathSelector();
 
+        private IDiagnosticWriter? _diagnostics;
+
         public Interpolator() { }
 
         public Interpolator(string prefix, string suffix)
         {
             Prefix = prefix;
             Suffix = suffix;
+        }
+
+        public Interpolator(string prefix, string suffix, IDiagnosticWriter? diagnostics)
+        {
+            Prefix = prefix;
+            Suffix = suffix;
+            _diagnostics = diagnostics;
         }
 
         public Interpolator(string prefix, string suffix, List<InterpolationEntry> interpolationEntries)
