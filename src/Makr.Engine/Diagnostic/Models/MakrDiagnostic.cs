@@ -7,17 +7,17 @@ namespace Makr.Engine.Diagnostic.Models
 {
     public sealed class MakrDiagnostic
     {
-        public string Code { get; set; }
+        public string Code { get; private set; }
 
-        public DiagnosticStage Stage { get; set; }
+        public DiagnosticStage Stage { get; private set; }
 
-        public DiagnosticSeverity Severity { get; set; }
+        public DiagnosticSeverity Severity { get; private set; }
 
-        public string Message { get; set; }
+        public string Message { get; private set; }
 
-        public DiagnosticLocation? Location { get; set; }
+        public DiagnosticLocation? Location { get; private set; }
 
-        public MakrDiagnostic() { }
+        public DateTimeOffset CreatedAt { get; private set; } = DateTimeOffset.UtcNow;
 
         public MakrDiagnostic(string code, DiagnosticStage stage, DiagnosticSeverity severity, string message, DiagnosticLocation? location = null)
         {
