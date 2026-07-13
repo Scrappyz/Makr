@@ -8,6 +8,7 @@ namespace Makr.Engine.Diagnostic.Enums
     {
         Info,
         Warning,
-        Error
+        Error,
+        Critical
     }
 }
