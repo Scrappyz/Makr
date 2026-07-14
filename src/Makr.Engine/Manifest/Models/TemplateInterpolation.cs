@@ -2,7 +2,7 @@
 {
     public class TemplateInterpolation
     {
-        public TemplateDelimeter Delimeter { get; set; }
+        public InterpolationDelimeter Delimeter { get; set; }
 
         public List<TemplateInterpolationTarget> Targets { get; set; } = new List<TemplateInterpolationTarget>();
     }

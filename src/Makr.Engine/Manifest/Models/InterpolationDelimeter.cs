@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Makr.Engine.Manifest.Models
 {
-    public sealed class TemplateDelimeter
+    public sealed class InterpolationDelimeter
     {
         public string Prefix { get; set; } = string.Empty;
 
