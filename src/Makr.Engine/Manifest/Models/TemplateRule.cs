@@ -2,8 +2,8 @@
 {
     public class TemplateRule
     {
-        public required TemplateCondition If { get; set; }
+        public List<TemplateCondition> If { get; set; } = new List<TemplateCondition>();
 
-        public TemplateModifierGroup Then { get; set; }
+        public List<TemplateModifier> Then { get; set; } = new List<TemplateModifier>();
     }
 }

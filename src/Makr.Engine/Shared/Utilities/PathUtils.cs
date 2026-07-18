@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Makr.Engine.Shared.Utilities
 {
-    public sealed class PathUtils
+    public static class PathUtils
     {
         public static int GetPathDepth(string path)
         {

@@ -2,7 +2,7 @@
 
 namespace Makr.Engine.Shared.Utilities
 {
-    public class FilesystemUtils
+    public static class FilesystemUtils
     {
         public static string GetPathName(string path)
         {

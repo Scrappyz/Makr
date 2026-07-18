@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace Makr.Engine.Shared.Utilities
 {
-    public class JsonUtils
+    public static class JsonUtils
     {
         public static T? Convert<T>(object? value)
         {

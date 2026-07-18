@@ -2,8 +2,10 @@
 {
     public class TemplateModifier
     {
-        public PathSelect Selection { get; set; }
+        public string Target { get; set; } = string.Empty;
+        
+        public string Operation { get; set;  } = string.Empty;
 
-        public TemplateInterpolation Interpolation { get; set; }
+        public object? Value { get; set; }
     }
 }

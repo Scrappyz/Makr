@@ -9,6 +9,6 @@ namespace Makr.Engine.Manifest.Models
 
         public TemplateInterpolation Interpolation { get; set; }
 
-        //public List<TemplateRule> Rules { get; set; } = new List<TemplateRule>();
+        public List<TemplateRule> Rules { get; set; } = new List<TemplateRule>();
     }
 }
