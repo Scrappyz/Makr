@@ -15,5 +15,6 @@ namespace Makr.Engine.Diagnostic.Codes
         public const string ParameterTypeMismatch = "PARAMETER_TYPE_MISMATCH";
         public const string DuplicateParameterKey = "DUPLICATE_PARAMETER_KEY";
         public const string OutputDirectoryNotEmpty = "OUTPUT_DIRECTORY_NOT_EMPTY";
+        public const string MissingConditionalJoin = "MISSING_CONDITIONAL_JOIN";
     }
 }

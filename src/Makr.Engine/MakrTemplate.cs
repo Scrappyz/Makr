@@ -27,7 +27,6 @@ namespace Makr.Engine
         private MakrDiagnosticCollection _diagnostics = new MakrDiagnosticCollection();
 
         private readonly PathSelector _pathSelector = new PathSelector();
-        private readonly RuleEvaluator _ruleEvaluator = new RuleEvaluator();
         #endregion
 
         #region Constructors
@@ -166,7 +165,9 @@ namespace Makr.Engine
             string initPath = outputDirectory;
 
             // Modify config via rules
-            //_ruleEvaluator.ResolveRules(_manifest.Generation, _manifest.Generation.Rules, _parameterValues);
+            RuleEvaluator ruleEvaluator = new RuleEvaluator(_manifest.Generation.Rules);
+            Dictionary<string, object?> parameterMap = _parameterValues.ToDictionary();
+            ruleEvaluator.Evaluate(parameterMap);
 
             List<string> paths = _pathSelector.SortByDepth(
                 _pathSelector.GetPaths(Path, _manifest.Generation.Selection.Include, _manifest.Generation.Selection.Exclude)

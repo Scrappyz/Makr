@@ -179,6 +179,11 @@ namespace Makr.Engine.Generation.Models
             return new List<ParameterValue>(Parameters);
         }
 
+        public Dictionary<string, object?> ToDictionary()
+        {
+            return Parameters.ToDictionary(p => p.Key, p => p.Value);
+        }
+
         public void Validate(DiagnosticStage stage)
         {
             foreach (ParameterValue parameter in Parameters)

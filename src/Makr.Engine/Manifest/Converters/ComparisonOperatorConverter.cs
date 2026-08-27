@@ -9,9 +9,9 @@ using System.Text.Json.Serialization;
 
 namespace Makr.Engine.Manifest.Converters
 {
-    public sealed class ComparisonValueConverter : JsonConverter<ComparisonOperator?>
+    public sealed class ComparisonOperatorConverter : JsonConverter<ComparisonOperator?>
     {
-        public override object? Read(
+        public override ComparisonOperator? Read(
             ref Utf8JsonReader reader,
             Type typeToConvert,
             JsonSerializerOptions options)

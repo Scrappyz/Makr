@@ -152,6 +152,21 @@ namespace Makr.Engine.Shared.Parameters
             return GetTypeFromObject(value) == parameterType;
         }
 
+        public static bool IsNumeric(ParameterType parameterType)
+        {
+            switch (parameterType)
+            {
+                case ParameterType.Integer:
+                    return true;
+                case ParameterType.Float:
+                    return true;
+                case ParameterType.Double:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         public static string ToString(ParameterType type)
         {
             switch (type)

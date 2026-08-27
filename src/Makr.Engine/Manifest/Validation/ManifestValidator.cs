@@ -270,7 +270,7 @@ namespace Makr.Engine.Manifest.Validation
 
         public void ValidateInterpolationDelimeter()
         {
-            TemplateDelimeter delimeter = _manifest.Generation.Interpolation.Delimeter;
+            InterpolationDelimeter delimeter = _manifest.Generation.Interpolation.Delimeter;
 
             string manifestPath = "$.generation.interpolation.delimeter";
             bool hasPrefix = delimeter.Prefix != null;
