@@ -40,13 +40,13 @@ namespace Makr.Engine.Generation.Pipeline
             return false;
         }
 
-        private bool EvaluateCondition(List<TemplateCondition> conditions, Dictionary<string, object?> parameters)
+        public static bool EvaluateCondition(List<TemplateCondition> conditions, Dictionary<string, object?> parameters)
         {
             bool finalResult = false;
             for (int i = 0; i < conditions.Count; i++)
             {
                 var condition = conditions[i];
-                bool result = condition.Group.Count > 0 ? EvaluateCondition(condition.Group, parameters) : EvaluateSingleCondition(condition, parameters);
+                bool result = condition.Group.Count > 0 ? EvaluateCondition(condition.Group, parameters) : EvaluateCondition(condition, parameters);
 
                 if (i == 0)
                 {
@@ -78,7 +78,7 @@ namespace Makr.Engine.Generation.Pipeline
             return finalResult;
         }
 
-        private bool EvaluateSingleCondition(TemplateCondition condition, Dictionary<string, object?> parameters)
+        public static bool EvaluateCondition(TemplateCondition condition, Dictionary<string, object?> parameters)
         {
             if (condition.Parameter == null || !parameters.ContainsKey(condition.Parameter))
                 return false;

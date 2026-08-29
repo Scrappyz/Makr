@@ -113,6 +113,10 @@ namespace Makr.Engine.Shared.Parameters
             {
                 return ParameterType.Integer;
             }
+            else if (obj is long)
+            {
+                return ParameterType.Integer;
+            }
             else if (obj is float)
             {
                 return ParameterType.Float;

@@ -17,6 +17,7 @@ template.Generate(initPath);
 //template.SetParameter("withUnitTests", false);
 //template.Generate(initPath);
 
+
 template.PrintDiagnostics();
 
 // Makr

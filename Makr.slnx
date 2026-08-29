@@ -3,4 +3,7 @@
     <Project Path="src/Makr.Engine/Makr.Engine.csproj" />
     <Project Path="src/Makr.Sandbox/Makr.Sandbox.csproj" />
   </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Makr.Engine.Test/Makr.Engine.Test.csproj" />
+  </Folder>
 </Solution>
