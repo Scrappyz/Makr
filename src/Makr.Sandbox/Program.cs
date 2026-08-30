@@ -13,7 +13,7 @@ template.SetParameter("project", "Cool Project");
 template.SetParameter("author", "Michael");
 template.SetParameter("withUnitTests", true);
 
-template.Generate(initPath);
+//template.Generate(initPath);
 //template.SetParameter("withUnitTests", false);
 //template.Generate(initPath);
 

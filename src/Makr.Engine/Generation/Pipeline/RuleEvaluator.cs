@@ -30,14 +30,9 @@ namespace Makr.Engine.Generation.Pipeline
             _diagnostics = diagnostics;
         }
 
-        public bool Evaluate(Dictionary<string, object?> parameters)
+        public static void ApplyModifier(List<TemplateModifier> modifiers, TemplateGeneration generation)
         {
-            foreach (var rule in _rules)
-            {
-                return EvaluateCondition(rule.If, parameters);
-            }
-
-            return false;
+            
         }
 
         public static bool EvaluateCondition(List<TemplateCondition> conditions, Dictionary<string, object?> parameters)

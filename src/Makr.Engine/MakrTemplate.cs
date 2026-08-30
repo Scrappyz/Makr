@@ -167,7 +167,7 @@ namespace Makr.Engine
             // Modify config via rules
             RuleEvaluator ruleEvaluator = new RuleEvaluator(_manifest.Generation.Rules);
             Dictionary<string, object?> parameterMap = _parameterValues.ToDictionary();
-            ruleEvaluator.Evaluate(parameterMap);
+            //ruleEvaluator.Evaluate(parameterMap);
 
             List<string> paths = _pathSelector.SortByDepth(
                 _pathSelector.GetPaths(Path, _manifest.Generation.Selection.Include, _manifest.Generation.Selection.Exclude)
