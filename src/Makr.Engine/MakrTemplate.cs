@@ -169,6 +169,8 @@ namespace Makr.Engine
             Dictionary<string, object?> parameterMap = _parameterValues.ToDictionary();
 
             List<TemplateModifier> appliedModifiers = ruleEvaluator.Resolve(parameterMap);
+            ManifestModifier manifestModifier = new ManifestModifier(_diagnostics);
+            manifestModifier.Apply(_manifest.Generation, appliedModifiers);
             return true;
 
             List<string> paths = _pathSelector.SortByDepth(

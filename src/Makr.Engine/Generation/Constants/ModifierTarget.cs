@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Makr.Engine.Generation.Constants
 {
-    internal static class ModifierTarget
+    public static class ModifierTarget
     {
         public const string Selection = "selection";
         public const string SelectionInclude = $"{Selection}.include";

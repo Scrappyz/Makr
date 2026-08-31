@@ -10,6 +10,14 @@ namespace Makr.Engine.Generation.Models
 
         public List<ModifierTargetSegment> Segments { get; init; } = [];
 
+        public ModifierTargetPath() { }
+
+        public ModifierTargetPath(string path, List<ModifierTargetSegment> segments)
+        {
+            Path = path;
+            Segments = segments;
+        }
+
         public static ModifierTargetPath FromString(string targetPath)
         {
             List<ModifierTargetSegment> result = new List<ModifierTargetSegment>();

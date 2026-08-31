@@ -134,6 +134,37 @@
             ]
           }
         ]
+      },
+      {
+        "if": [
+          {
+            "parameter": "project",
+            "operator": "=",
+            "value": "Cool Project"
+          }
+        ],
+        "then": [
+          {
+            "target": "solegut",
+            "value": {
+              "include": [
+                "testing/test"
+              ],
+
+              "exclude": [
+
+              ]
+            }
+          },
+          {
+            "target": "thereh",
+            "operation": "add",
+            "value": [
+              "some/add",
+              "some/other"
+            ]
+          }
+        ]
       }
     ]
 
