@@ -152,6 +152,7 @@ namespace Makr.Engine
         #region Generation
         public bool Generate(string outputDirectory, bool force = false)
         {
+            #region Validate template and parameters
             _parameterValues.Validate(DiagnosticStage.Generation);
 
             if (HasErrors())
@@ -163,22 +164,31 @@ namespace Makr.Engine
             }
 
             string initPath = outputDirectory;
-
-            // Modify config via rules
-            RuleResolver ruleEvaluator = new RuleResolver(_manifest.Generation.Rules);
             Dictionary<string, object?> parameterMap = _parameterValues.ToDictionary();
 
-            List<TemplateModifier> appliedModifiers = ruleEvaluator.Resolve(parameterMap);
-            ManifestModifier manifestModifier = new ManifestModifier(_diagnostics);
-            manifestModifier.Apply(_manifest.Generation, appliedModifiers);
-            return true;
+            #endregion
 
+            #region Resolve rules and get valid modifiers
+            RuleResolver ruleEvaluator = new RuleResolver(_manifest.Generation.Rules);
+            List<TemplateModifier> validModifiers = ruleEvaluator.Resolve(parameterMap);
+
+            #endregion
+
+            #region Apply modifiers to manifest
+            ManifestModifier manifestModifier = new ManifestModifier(_diagnostics);
+            manifestModifier.Apply(_manifest.Generation, validModifiers);
+
+            #endregion
+
+            #region Get paths to copy and interpolate
             List<string> paths = _pathSelector.SortByDepth(
                 _pathSelector.GetPaths(Path, _manifest.Generation.Selection.Include, _manifest.Generation.Selection.Exclude)
             );
 
             List<string> templatePaths = paths.Select(p => IOPath.GetFullPath(IOPath.Combine(Path, p))).ToList();
             List<string> initPaths = paths.Select(p => IOPath.GetFullPath(IOPath.Combine(initPath, p))).ToList();
+
+            #endregion
 
             #region Copy template files to initialization directory
             if (force)
@@ -205,7 +215,7 @@ namespace Makr.Engine
             }
             #endregion
 
-            #region Interpolate files in initialization directory
+            #region Apply interpolation to initialization directory
             TemplateInterpolation interpolation = _manifest.Generation.Interpolation;
 
             HashSet<string> interpolationKeys = GetInterpolationParameters();
