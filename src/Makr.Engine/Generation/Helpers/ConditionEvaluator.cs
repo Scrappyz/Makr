@@ -1,54 +1,43 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Text.Json;
-using Makr.Engine.Diagnostic.Codes;
-using Makr.Engine.Diagnostic.Enums;
-using Makr.Engine.Diagnostic.Interfaces;
-using Makr.Engine.Generation.Models;
+﻿using Makr.Engine.Diagnostic.Interfaces;
 using Makr.Engine.Manifest.Models;
 using Makr.Engine.Shared.Enums;
 using Makr.Engine.Shared.Parameters;
 using Makr.Engine.Shared.Utilities;
+using System;
+using System.Collections.Generic;
+using System.Text;
 
-namespace Makr.Engine.Generation.Pipeline
+namespace Makr.Engine.Generation.Helpers
 {
-    public sealed class RuleEvaluator
+    public sealed class ConditionEvaluator
     {
-        private List<TemplateRule> _rules = new List<TemplateRule>();
-
         private IDiagnosticWriter? _diagnostics;
 
-        public RuleEvaluator(List<TemplateRule> rules)
-        {
-            _rules = rules;
-        }
+        public ConditionEvaluator() { }
 
-        public RuleEvaluator(List<TemplateRule> rules, IDiagnosticWriter? diagnostics)
+        public ConditionEvaluator(IDiagnosticWriter? diagnostics)
         {
-            _rules = rules;
             _diagnostics = diagnostics;
         }
 
-        public static void ApplyModifier(List<TemplateModifier> modifiers, TemplateGeneration generation)
-        {
-            
-        }
-
-        public static bool EvaluateCondition(List<TemplateCondition> conditions, Dictionary<string, object?> parameters)
+        public bool Evaluate(List<TemplateCondition> conditions, Dictionary<string, object?> parameters)
         {
             bool finalResult = false;
             for (int i = 0; i < conditions.Count; i++)
             {
                 var condition = conditions[i];
-                bool result = condition.Group.Count > 0 ? EvaluateCondition(condition.Group, parameters) : EvaluateCondition(condition, parameters);
+
+                if (i > 0 && condition.Join == LogicalJoinOperator.And && !finalResult)
+                    continue;
+
+                bool result = condition.Group.Count > 0 ? Evaluate(condition.Group, parameters) : EvaluateSingle(condition, parameters);
 
                 if (i == 0)
                 {
                     finalResult = result;
                     continue;
                 }
-                
+
                 if (condition.Join == LogicalJoinOperator.And)
                 {
                     if (!result)
@@ -67,17 +56,16 @@ namespace Makr.Engine.Generation.Pipeline
                         finalResult = result;
                     }
                 }
-                
             }
 
             return finalResult;
         }
 
-        public static bool EvaluateCondition(TemplateCondition condition, Dictionary<string, object?> parameters)
+        public bool EvaluateSingle(TemplateCondition condition, Dictionary<string, object?> parameters)
         {
             if (condition.Parameter == null || !parameters.ContainsKey(condition.Parameter))
                 return false;
-            
+
             object? value = parameters[condition.Parameter];
             ParameterType parameterType1 = ParameterTypeResolver.GetTypeFromObject(condition.Value);
             ParameterType parameterType2 = ParameterTypeResolver.GetTypeFromObject(value);
@@ -96,19 +84,10 @@ namespace Makr.Engine.Generation.Pipeline
             {
                 return ObjectComparer.NotEquals(condition.Value, value);
             }
-            
+
             // Support for more operators later
 
             return false;
         }
-
-        public void SetRules(List<TemplateRule> rules)
-        {
-            if (_rules == rules) 
-                return;
-
-            _rules = rules;
-        }
-
     }
 }

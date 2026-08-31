@@ -59,5 +59,18 @@ namespace Makr.Engine.Generation.Constants
         {
             return _targets.TryGetValue(target, out definition);
         }
+
+        public static ModifierTargetDefinition Get(string target)
+        {
+            if (!_targets.TryGetValue(target, out ModifierTargetDefinition? definition))
+                throw new ArgumentException($"Modifier target '{target}' is not registered.", nameof(target));
+
+            return definition;
+        }
+
+        public static bool ContainsKey(string target)
+        {
+            return _targets.ContainsKey(target);
+        }
     }
 }

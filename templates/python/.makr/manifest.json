@@ -95,109 +95,42 @@
           {
             "parameter": "project",
             "operator": "=",
-            "value": "Cool Project1"
-          },
-          {
-            "join": "or",
-            "group": [
-              {
-                "parameter": "withUnitTests",
-                "operator": "=",
-                "value": true
-              },
-              {
-                "join": "and",
-                "parameter": "author",
-                "operator": "=",
-                "value": "Michael"
-              }
-            ]
-          }
-        ],
-        "then": [
-          {
-            "target": "selection.exclude",
-            "operation": "remove",
-            "value": [
-              "src/database/postgres/**"
-            ]
-          },
-          {
-            "target": "interpolation.targets",
-            "operation": "add",
-            "value": [
-              {
-                "parameters": [
-                  "database"
-                ],
-                "contents": {
-                  "include": [
-                    "src/database/postgres/**"
-                  ],
-                  "exclude": []
-                },
-                "filenames": {
-                  "include": [],
-                  "exclude": []
-                }
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "if": [
-          {
-            "parameter": "project",
-            "operator": "=",
-            "value": "Cool Project"
-          },
-          {
-            "join": "and",
-            "parameter": "author",
-            "operator": "=",
-            "value": "Michael3"
-          },
-          {
-            "join": "or",
-            "parameter": "withUnitTests",
-            "operator": "=",
-            "value": true
-          },
-          {
-            "join": "and",
-            "parameter": "project",
-            "operator": "=",
             "value": "Cool Project"
           }
         ],
         "then": [
           {
-            "target": "selection.exclude",
-            "operation": "remove",
+            "target": "selection",
+            "value": {
+              "include": [
+                "testing/test"
+              ],
+
+              "exclude": [
+
+              ]
+            }
+          },
+          {
+            "target": "selection.include",
+            "operation": "add",
             "value": [
-              "src/database/postgres/**"
+              "some/add",
+              "some/other"
             ]
           },
           {
-            "target": "interpolation.targets",
-            "operation": "add",
+            "target": "selection.include",
+            "operation": "remove",
             "value": [
-              {
-                "parameters": [
-                  "database"
-                ],
-                "contents": {
-                  "include": [
-                    "src/database/postgres/**"
-                  ],
-                  "exclude": []
-                },
-                "filenames": {
-                  "include": [],
-                  "exclude": []
-                }
-              }
+              "testing/test"
+            ]
+          },
+          {
+            "target": "not.exist",
+            "operation": "remove",
+            "value": [
+              "testing/test"
             ]
           }
         ]
